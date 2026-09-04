@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0",
+  "ontologyVersion": "1.0",
+  "name": "",
+  "description": null,
+  "createdUtc": null,
+  "paths": {
+    "sources": "knowledge/sources.json",
+    "graph": "knowledge/graph.json",
+    "metadata": "knowledge/metadata",
+    "tasks": "work/tasks",
+    "reports": "work/reports"
+  }
+}

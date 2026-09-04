@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architect/sources.schema.json",
+  "title": "Architect Source Registry",
+  "type": "object",
+  "required": ["schemaVersion", "sources"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "kind", "location", "accessibility", "analysisStatus"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["internal", "external"] },
+          "location": { "type": "string", "minLength": 1 },
+          "normalizedLocation": { "type": ["string", "null"] },
+          "description": { "type": ["string", "null"] },
+          "ownerOrProvider": { "type": ["string", "null"] },
+          "contractVersion": { "type": ["string", "null"] },
+          "accessibility": { "enum": ["accessible", "inaccessible", "unknown"] },
+          "analysisStatus": { "enum": ["not-analyzed", "partial", "analyzed", "stale", "failed"] },
+          "registeredUtc": { "type": ["string", "null"], "format": "date-time" },
+          "lastAnalyzedUtc": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}

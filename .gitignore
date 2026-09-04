@@ -361,3 +361,11 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Workspace policy: ignore everything except .agents/skills/architect
+/**
+!/.gitignore
+!/.agents/
+!/.agents/skills/
+!/.agents/skills/architect/
+!/.agents/skills/architect/**

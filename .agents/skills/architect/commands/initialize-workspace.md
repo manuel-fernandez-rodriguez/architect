@@ -1,0 +1,76 @@
+# Command: Initialize Workspace
+
+## Purpose
+
+Initialize the current repository or folder as an empty Architecture Workspace.
+
+This command is instruction-driven. Do not run or create scripts.
+
+## Inputs
+
+Required:
+
+- Workspace name
+
+Optional:
+
+- Workspace description
+
+## Preconditions
+
+1. Determine the current workspace root using the host agent's native workspace context.
+2. Check for `architecture-workspace.json` at that root.
+3. If it exists, do not overwrite or reinitialize. Validate and report the existing workspace instead.
+4. Do not initialize an attached Source folder unless the user explicitly selected it as the Architecture Workspace.
+
+## Write set
+
+This command may create only:
+
+- `architecture-workspace.json`
+- `knowledge/sources.json`
+- `knowledge/graph.json`
+- `knowledge/metadata/`
+- `work/tasks/`
+- `work/reports/`
+
+Use the files under `templates/` as structural templates.
+
+## Procedure
+
+1. Create the listed directories if absent.
+2. Create `architecture-workspace.json` using `templates/architecture-workspace.json`.
+3. Set the requested name and optional description.
+4. Set `ontologyVersion` to `1.0`.
+5. Set a current UTC timestamp when the host reliably provides it; otherwise use `null` and report that omission.
+6. Create `knowledge/sources.json` from `templates/sources.json`.
+7. Create `knowledge/graph.json` from `templates/graph.json`.
+8. Do not add samples, placeholder Sources, Components, Concepts, or domain Knowledge.
+
+## Invariants
+
+- Skill files remain unchanged.
+- Attached Source content is not read or modified.
+- `sources` is empty.
+- Graph `nodes` and `relationships` are empty.
+- The graph's ontology version is `1.0`.
+
+## Validation
+
+After writing:
+
+1. Re-read every created JSON file.
+2. Verify syntactically valid JSON.
+3. Verify all required properties from the corresponding schemas.
+4. Verify the relative paths declared in `architecture-workspace.json` exist.
+5. Verify no domain or sample Knowledge was introduced.
+
+## Response contract
+
+Report:
+
+- workspace root and name;
+- files and directories created;
+- artifacts preserved;
+- validation results;
+- whether the workspace is ready for Source attachment.

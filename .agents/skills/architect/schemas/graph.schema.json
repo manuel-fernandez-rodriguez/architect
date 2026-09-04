@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architect/graph.schema.json",
+  "title": "Architect Knowledge Graph",
+  "type": "object",
+  "required": ["schemaVersion", "ontologyVersion", "nodes", "relationships"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "ontologyVersion": { "const": "1.0" },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "name"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["source", "concept", "component", "service", "api", "event", "dto", "dependency"] },
+          "name": { "type": "string", "minLength": 1 },
+          "sourceId": { "type": ["string", "null"] },
+          "confidence": { "enum": ["confirmed", "high", "medium", "low"] },
+          "evidence": { "type": "array", "items": { "type": "object" } }
+        },
+        "additionalProperties": true
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "from", "to"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "type": { "type": "string", "minLength": 1 },
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "confidence": { "enum": ["confirmed", "high", "medium", "low"] },
+          "evidence": { "type": "array", "items": { "type": "object" } }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}
