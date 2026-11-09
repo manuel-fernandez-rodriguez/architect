@@ -77,6 +77,7 @@ Interpret concise command-like requests according to the referenced command defi
 - `attach internal source` -> `commands/attach-internal-source.md`
 - `attach external source` -> `commands/attach-external-source.md`
 - `analyze source` -> `commands/analyze-source.md`
+- `reset knowledge` -> `commands/reset-knowledge.md`
 
 The user may express commands conversationally. Examples:
 
@@ -84,6 +85,7 @@ The user may express commands conversationally. Examples:
 - `Attach internal source C:\\repos\\claims-service.`
 - `Attach external source using contracts/provider-openapi.yaml.`
 - `Analyze source claims-service.`
+- `Reset knowledge, but keep the Source registrations.`
 
 A literal slash-command implementation is not required. If the host supports direct skill invocation, users may write forms such as `@architect /initialize` or `@architect /attach-internal <location>`.
 
@@ -93,7 +95,7 @@ A literal slash-command implementation is not required. If the host supports dir
 2. Read the applicable command definition before acting.
 3. Validate command preconditions.
 4. Restrict reads and writes to the boundaries defined by that command.
-5. Preserve stable identifiers and existing confirmed Knowledge.
+5. Preserve stable identifiers and existing confirmed Knowledge, except when an explicitly confirmed `reset knowledge` authorizes their removal within its defined scope.
 6. Record evidence and confidence for Source-derived Knowledge.
 7. Do not invent inaccessible Source content.
 8. Re-read and validate every artifact changed by the command.

@@ -1,0 +1,67 @@
+# Command: Reset Knowledge
+
+## Purpose
+
+Reset the current Architecture Workspace's Knowledge to start over. This is a destructive development command and must not run as part of another command.
+
+This command is instruction-driven. Do not run or create scripts.
+
+## Inputs
+
+Optional reset mode:
+
+- `all` (default): remove all Source registrations and Knowledge.
+- `keep sources`: retain all Source registrations while removing their analysis results and all other Knowledge.
+
+For example, `reset knowledge` selects `all`; `reset knowledge, keep sources` selects `keep sources`. Resetting individual Sources is not supported. If the requested scope is ambiguous or unsupported, ask the user to clarify before proceeding.
+
+Removing a Source registration never means deleting or modifying the actual Source at its registered location.
+
+## Preconditions and boundaries
+
+1. Determine the current workspace root using the host agent's native workspace context. Locate and validate `architecture-workspace.json` and its declared paths; require ontology version `1.0` and valid Source registry and graph artifacts.
+2. Resolve the declared Source registry, graph, metadata, tasks, and reports paths relative to the workspace root. Before previewing or changing anything, verify the registry and graph are distinct files, the metadata path is a directory that contains neither file, and every reset target is inside the workspace root.
+3. Protect `architecture-workspace.json`, the declared Work paths and their contents, skill resources, and all registered Source locations. Refuse to proceed if a reset target overlaps a protected path, if a local Source location cannot be resolved safely, or if path containment or ownership is ambiguous. Do not traverse symbolic links, junctions, or other redirects into protected or external locations; stop if their safety cannot be established.
+4. Restrict changes to the confirmed registry, graph, and metadata targets. Never modify or delete attached Source content, Work, the workspace descriptor, or skill resources. Do not inspect other content at Source locations.
+5. If required artifacts cannot be read, paths cannot be safely enumerated, or these preconditions cannot be verified, stop without making changes and explain the blocker.
+
+## Preview and confirmation
+
+Before any deletion, replacement, or other write:
+
+1. Enumerate the complete reset inventory, including every metadata file and directory to delete, and identify the metadata directory that will remain. Identify the registry and graph files to be replaced or updated, list registered Source IDs and locations, and list graph node IDs and names and relationship IDs, types, and endpoints, with counts. State which registrations and analysis signals will be removed or reset for the selected mode.
+2. Present the workspace root, selected mode, exact affected paths and operations, and inventory to the user. Separately identify the workspace descriptor, Work, skill resources, and actual Source locations as preserved. Warn that preserved Work may contain references to Knowledge IDs that will no longer exist.
+3. Explain that `reset knowledge, keep sources` removes Knowledge while retaining all registrations, and that `reset knowledge` removes all registrations as well. If the user chooses the other mode, prepare and present a new preview for that mode; individual Source selection is not supported.
+4. Ask for explicit affirmative confirmation of the displayed mode and inventory. A prior request to reset, silence, cancellation, or an ambiguous response is not confirmation. If confirmation is unavailable, stop without changing anything.
+5. Before execution, recheck the preconditions and inventory, including the contents of the registry, graph, and metadata files, not just paths and counts. If the selected mode, targets, or contents have changed since the preview, do not act on the earlier confirmation: present an updated preview and obtain a new explicit confirmation. If the inventory cannot be checked reliably, stop without changing anything.
+
+## Reset procedure
+
+Only after confirmation and the final precondition and inventory checks:
+
+1. For `all`, replace the registry contents with the empty structure from `templates/sources.json`. This removes registrations, not the registered Sources themselves.
+2. For `keep sources`, retain each registration and its identity, location, accessibility, and registration details. Set `analysisStatus` to `not-analyzed` and set `lastAnalyzedUtc` to `null` when present. Remove or reset only other fields established to be analysis-derived, and include each such field and action in the preview; preserve other registration properties.
+3. Replace the graph contents with the empty structure from `templates/graph.json`, including ontology version `1.0` and empty `nodes` and `relationships` arrays.
+4. Delete the confirmed contents of the metadata directory, including Source-specific metadata, while retaining the metadata directory itself. Do not follow redirects or remove anything outside the confirmed write set.
+5. If any operation fails or the confirmed scope can no longer be guaranteed, stop. Do not claim a complete reset or attempt unconfirmed cleanup; report which operations succeeded, failed, or remain unverified.
+
+## Validation
+
+After execution:
+
+1. Re-read every changed JSON file and verify valid JSON and conformance to the corresponding schemas.
+2. Verify the graph has ontology version `1.0` and no nodes or relationships, and the metadata directory exists and is empty.
+3. For `all`, verify the registry has no Sources. For `keep sources`, verify all original registrations and their non-analysis properties remain, their analysis status is `not-analyzed`, and prior analysis timestamps and other identified analysis-derived signals are cleared.
+4. Verify the workspace descriptor, Work, skill resources, and attached Sources were not modified to the extent the host can reliably establish. Report anything that cannot be verified.
+
+## Response contract
+
+Report:
+
+- workspace root, selected mode, and whether confirmation was received;
+- registrations, graph contents, metadata, and paths removed or reset;
+- artifacts preserved and any Work references that may now be stale;
+- validation results, completed and failed actions, and anything unverified;
+- next action: attach Sources after `all`, or analyze retained Sources after `keep sources`.
+
+If canceled, blocked, or only partially completed, report that outcome accurately instead of claiming a clean reset.
