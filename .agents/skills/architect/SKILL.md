@@ -33,6 +33,32 @@ Use the host AI agent's native abilities to inspect accessible Sources and to re
 
 Do not create helper scripts as a substitute for carrying out a command.
 
+## Terminal command robustness
+
+When terminal usage is optional, prefer native file read/write/update operations over shell commands.
+
+When terminal usage is necessary, apply these rules across PowerShell and sh-like shells:
+
+1. Keep commands short, single-purpose, and easy to parse.
+2. Avoid large inline payloads and complex multiline constructions that require explicit closure.
+3. Minimize nested quoting and escaping; prefer argument forms that reduce delimiter ambiguity.
+4. Split complex operations into small sequential commands instead of one monolithic command.
+5. Prefer direct file editing via agent capabilities; use shell redirection/heredoc-style input only when unavoidable.
+6. If a command is canceled, hangs, or appears to be waiting for closure, stop and retry with a smaller/simpler command.
+7. Validate outcomes at sensible checkpoints (after a small batch of related commands), not necessarily after every single command.
+8. Do not emit commands that are likely to exceed practical terminal input limits.
+
+## Temporary host stability workaround (Visual Studio)
+
+This is a temporary mitigation and may be removed once a better approach is available.
+
+When the host shows bulk file operation contention (for example `It is not allowed to run multiple bulk file operations at a time`):
+
+1. Avoid concurrent bulk file operations.
+2. Execute file-heavy operations sequentially.
+3. Keep operations batched in small groups to reduce lock contention while limiting performance impact.
+4. Reassess and relax this workaround when host behavior improves or a safer concurrent strategy is validated.
+
 ## Information boundaries
 
 Treat the three areas below as separate information domains:
@@ -72,6 +98,35 @@ A literal slash-command implementation is not required. If the host supports dir
 7. Do not invent inaccessible Source content.
 8. Re-read and validate every artifact changed by the command.
 9. Report what changed, what was preserved, what could not be verified, and the recommended next action.
+
+## Analyze Source defaults
+
+When handling `analyze source`, apply these defaults unless the command definition or the user request overrides them:
+
+1. First analysis of a Source defaults to exhaustive discovery.
+2. Subsequent analyses default to incremental discovery.
+3. If incremental scope method is not provided, infer increment in this order:
+   - explicit user constraint (date range, file set, commit, area);
+   - last analysis signals in workspace artifacts (`analysisStatus`, `lastAnalyzedUtc`, and existing Source metadata/graph evidence timestamps);
+   - detectable file-change signals from accessible Source artifacts.
+4. If no reliable increment boundary can be established, fall back to exhaustive and report why.
+5. Never silently narrow first-time analysis when breadth is omitted.
+
+When handling reconciliation during `analyze source`:
+
+1. Keep analysis scope and reconciliation scope distinct.
+2. For this command, analysis scope remains the selected Source.
+3. Reconciliation scope defaults to `workspace` for both first and subsequent analyses in v1.
+4. Workspace reconciliation compares new discoveries against existing workspace Knowledge and must not reinspect other Sources.
+5. Reuse existing nodes only with sufficient identity evidence; do not merge from similar names alone.
+6. Preserve typed, directed relationship semantics for cross-Source links and distinguish one-sided from corroborated evidence when supported by schema.
+
+When handling outbound API-call discovery during `analyze source`:
+
+1. Treat caller-side outbound API evidence extraction as mandatory when such evidence exists.
+2. If outbound evidence exists, create `calls` relationships or one-sided provisional call relationships with explicit evidence.
+3. If no outbound API-call evidence exists in the selected Source (for example event-only services), treat that as valid and report it explicitly.
+4. Do not silently report successful exhaustive analysis when outbound evidence exists but no call relationships were produced.
 
 ## Process selection
 

@@ -7,6 +7,7 @@
   "properties": {
     "schemaVersion": { "const": "1.0" },
     "ontologyVersion": { "const": "1.0" },
+    "reconciliationScope": { "type": "string", "enum": ["workspace"] },
     "nodes": {
       "type": "array",
       "items": {
@@ -17,7 +18,51 @@
           "kind": { "enum": ["source", "concept", "component", "service", "api", "event", "dto", "dependency"] },
           "name": { "type": "string", "minLength": 1 },
           "sourceId": { "type": ["string", "null"] },
+          "contributingSourceIds": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true
+          },
           "confidence": { "enum": ["confirmed", "high", "medium", "low"] },
+          "reconciliationStatus": {
+            "type": "string",
+            "enum": ["source-local", "reused", "reconciled", "provisional", "contradicted", "review-needed"]
+          },
+          "observationStatus": {
+            "type": "string",
+            "enum": ["active", "stale", "unresolved", "candidate-duplicate"]
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": ["none", "needed", "in-review", "resolved"]
+          },
+          "possibleIdentityMatches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nodeId": { "type": "string", "minLength": 1 },
+                "confidence": { "enum": ["confirmed", "high", "medium", "low"] },
+                "forEvidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                "againstEvidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                "notes": { "type": ["string", "null"] }
+              },
+              "additionalProperties": true
+            }
+          },
+          "contradictions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "targetNodeId": { "type": ["string", "null"] },
+                "targetRelationshipId": { "type": ["string", "null"] },
+                "summary": { "type": "string", "minLength": 1 },
+                "confidence": { "enum": ["confirmed", "high", "medium", "low"] }
+              },
+              "additionalProperties": true
+            }
+          },
           "evidence": { "type": "array", "items": { "type": "object" } }
         },
         "additionalProperties": true
@@ -34,6 +79,49 @@
           "from": { "type": "string", "minLength": 1 },
           "to": { "type": "string", "minLength": 1 },
           "confidence": { "enum": ["confirmed", "high", "medium", "low"] },
+          "contributingSourceIds": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true
+          },
+          "reconciliationStatus": {
+            "type": "string",
+            "enum": ["source-local", "reused", "reconciled", "one-sided", "contradicted", "review-needed"]
+          },
+          "evidenceSupport": {
+            "type": "string",
+            "enum": ["one-sided", "corroborated"]
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": ["none", "needed", "in-review", "resolved"]
+          },
+          "possibleIdentityMatches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "relationshipId": { "type": "string", "minLength": 1 },
+                "confidence": { "enum": ["confirmed", "high", "medium", "low"] },
+                "forEvidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                "againstEvidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                "notes": { "type": ["string", "null"] }
+              },
+              "additionalProperties": true
+            }
+          },
+          "contradictions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "targetRelationshipId": { "type": ["string", "null"] },
+                "summary": { "type": "string", "minLength": 1 },
+                "confidence": { "enum": ["confirmed", "high", "medium", "low"] }
+              },
+              "additionalProperties": true
+            }
+          },
           "evidence": { "type": "array", "items": { "type": "object" } }
         },
         "additionalProperties": true
