@@ -8,21 +8,29 @@ Register an Internal Source in an initialized Architecture Workspace without ana
 
 Required:
 
-- Source location
+- Source location or repository name
 
 Optional:
 
 - Source ID
 - Display name
 - Description
+- Content types: one or more of `source-code`, `documentation`, `api-contract`
+- Repository lookup context, such as organization or project
 
 ## Preconditions
 
 1. Locate and read `architecture-workspace.json`.
 2. Read `knowledge/sources.json`.
 3. Validate that the workspace uses ontology version `1.0`.
-4. Determine whether the supplied location is accessible to the host agent.
+4. Resolve a repository name as described below, if supplied instead of a location. Determine whether the resolved or supplied location is accessible to the host agent.
 5. If inaccessible, do not claim successful attachment unless the user explicitly wants a deferred registration. Record accessibility accurately.
+
+## Optional repository-name resolution
+
+When given a repository name without a location, use a suitable authenticated capability already available to the host, if any, to locate matching repositories. A user's own access does not establish that the agent can access a repository. Use provided organization, project, or equivalent context to narrow the lookup; if more than one candidate remains, present the candidates and ask the user to select or clarify. Never guess a match.
+
+Record an unambiguous resolved location or artifact reference that the host can use again; do not store credentials or temporary access tokens. If lookup is unavailable, no match is accessible, or a usable reference cannot be determined, ask for a location or clarification and do not register the bare name as a resolved location. A deferred registration is possible only when the user explicitly requests it and supplies an unambiguous location; report its accessibility accurately. Do not fetch credentials, bypass access controls, or require a platform-specific tool.
 
 ## Identity and duplicate detection
 
@@ -33,6 +41,14 @@ Optional:
 5. If an equivalent Source exists, preserve it and report the duplicate instead of adding another.
 
 Do not infer that a Source contains one Component merely because its directory or repository has one name.
+
+## Batch attachment
+
+For a request containing multiple Sources, apply the single-Source procedure sequentially to each item, using its own location or name, ownership, context, ID, and other supplied metadata. Route external items through `attach-external-source.md`; never infer ownership from content type or location. Do not analyze Sources as part of the batch.
+
+Validate the workspace and registry before processing. For each item, resolve identity and check for duplicates against the current registry, including successful earlier items in this batch. If an ID conflicts with a different Source, do not overwrite or treat it as an equivalent duplicate; request clarification or report it unresolved. If an item is ambiguous, inaccessible without an explicitly requested deferred registration, invalid, or otherwise fails individually, report its outcome and continue with other independent items when safe. If clarification is unavailable, mark the item unresolved.
+
+Persist and validate successful registrations sequentially. Stop on workspace-wide validation or registry write failure; do not overwrite the registry with stale state or roll back earlier successful registrations. Report each item as attached, duplicate, unresolved, or failed, and identify any remaining items as not processed. Report any uncertain persistence outcome rather than claiming success.
 
 ## Write set
 
@@ -51,6 +67,7 @@ Append a record conforming to `schemas/sources.schema.json` with:
 - supplied and normalized location;
 - accessibility status;
 - optional description;
+- optional user-supplied `contentTypes`; omit the field when unspecified;
 - registration timestamp when reliably available;
 - `analysisStatus`: `not-analyzed`.
 
@@ -59,6 +76,7 @@ Append a record conforming to `schemas/sources.schema.json` with:
 - Do not copy Source files into the Architecture Workspace.
 - Do not modify the Source.
 - Do not execute Source code.
+- Do not inspect Source contents to infer content types during attachment; defer detection to Analyze Source.
 - Do not discover or persist Components, APIs, DTOs, Events, Concepts, or Dependencies yet.
 - Do not create or run scripts.
 
@@ -67,7 +85,7 @@ Append a record conforming to `schemas/sources.schema.json` with:
 1. Re-read `knowledge/sources.json`.
 2. Verify valid JSON and schema conformance.
 3. Verify Source ID uniqueness.
-4. Verify classification is `internal`.
+4. Verify the newly registered item's classification is `internal`.
 5. Verify the graph was not changed.
 
 ## Response contract
@@ -75,7 +93,9 @@ Append a record conforming to `schemas/sources.schema.json` with:
 Report:
 
 - Source ID, name, classification, and normalized location;
+- supplied content types, or that they are unspecified;
 - accessibility status;
 - whether the Source may contain multiple Components, only when supported by visible evidence;
 - whether a duplicate was detected;
+- for a batch, each item's outcome, reason, and any unprocessed items;
 - suggested next command: Analyze Source.

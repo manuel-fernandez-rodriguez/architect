@@ -15,6 +15,12 @@
           "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
           "name": { "type": "string", "minLength": 1 },
           "kind": { "enum": ["internal", "external"] },
+          "contentTypes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "enum": ["source-code", "documentation", "api-contract", "conversation"] }
+          },
           "location": { "type": "string", "minLength": 1 },
           "normalizedLocation": { "type": ["string", "null"] },
           "description": { "type": ["string", "null"] },

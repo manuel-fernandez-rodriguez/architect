@@ -30,6 +30,7 @@ This command may create only:
 - `architecture-workspace.json`
 - `knowledge/sources.json`
 - `knowledge/graph.json`
+- `knowledge/conversational-claims.json`
 - `knowledge/metadata/`
 - `work/tasks/`
 - `work/reports/`
@@ -43,15 +44,15 @@ Use the files under `templates/` as structural templates.
 3. Set the requested name and optional description.
 4. Set `ontologyVersion` to `1.0`.
 5. Set a current UTC timestamp when the host reliably provides it; otherwise use `null` and report that omission.
-6. Create `knowledge/sources.json` from `templates/sources.json`.
+6. Create `knowledge/sources.json` from `templates/sources.json`, with the single conversational registration specified by `capture-conversational-claim.md`.
 7. Create `knowledge/graph.json` from `templates/graph.json`.
-8. Do not add samples, placeholder Sources, Components, Concepts, or domain Knowledge.
+8. Create the empty conversational claim store from `templates/conversational-claims.json`. Do not add samples, placeholder claims, Components, Concepts, or domain Knowledge.
 
 ## Invariants
 
 - Skill files remain unchanged.
 - Attached Source content is not read or modified.
-- `sources` is empty.
+- `sources` contains only the workspace-owned conversational Source; its claim store is empty.
 - Graph `nodes` and `relationships` are empty.
 - The graph's ontology version is `1.0`.
 
@@ -64,6 +65,7 @@ After writing:
 3. Verify all required properties from the corresponding schemas.
 4. Verify the relative paths declared in `architecture-workspace.json` exist.
 5. Verify no domain or sample Knowledge was introduced.
+6. Verify the conversational registration and empty claim store conform to their schemas and point to the same Source ID.
 
 ## Response contract
 

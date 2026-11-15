@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architect/conversational-claims.schema.json",
+  "title": "Architect Conversational Claims",
+  "type": "object",
+  "required": ["schemaVersion", "sourceId", "claims"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "sourceId": { "const": "human-conversation" },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "statement", "interpretation", "attribution", "conversationReference", "recordedUtc", "type", "scope", "confidence", "verificationStatus", "status", "supersedes", "conflictsWith"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^claim:[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "statement": { "type": "string", "minLength": 1 },
+          "interpretation": { "type": ["string", "null"] },
+          "attribution": { "type": ["string", "null"] },
+          "conversationReference": { "type": ["string", "null"] },
+          "recordedUtc": { "type": ["string", "null"], "format": "date-time" },
+          "type": { "enum": ["observation", "intent", "decision", "correction"] },
+          "scope": { "type": "string", "minLength": 1 },
+          "confidence": { "enum": ["confirmed", "high", "medium", "low"] },
+          "verificationStatus": { "enum": ["unverified", "corroborated", "contradicted", "review-needed"] },
+          "status": { "enum": ["active", "superseded", "retracted"] },
+          "supersedes": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+          "conflictsWith": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -14,7 +14,7 @@ An Asset is classified as one of:
 
 ## 2. Source
 
-A Source is ground truth that defines, implements, configures, or constrains the system.
+A Source supplies evidence about what defines, implements, configures, constrains, or is believed about the system. A Source observation can be mistaken, incomplete, out of date, or limited in scope; derived Knowledge can also be mistaken. Preserve both provenance and uncertainty.
 
 ### 2.1 Internal Source
 
@@ -39,13 +39,32 @@ Examples include:
 - an externally owned event contract;
 - authoritative provider documentation supplied for analysis.
 
-Internal and External Sources differ in ownership and permitted operations, not in their status as ground truth.
+Internal and External Sources differ in ownership and permitted operations, not in the need to evaluate their evidence.
 
-### 2.3 Source and Component are different
+### 2.3 Conversational Source
 
-A Source is a location or body of ground truth. A Source can contain zero, one, or many Components.
+A conversational Source contains claims contributed by humans during conversations. It is an evidence modality, not a third ownership category: the workspace-owned claim store is registered as an internal Source. One such Source is provisioned automatically per workspace. It starts empty and grows incrementally; it does not require an initial exhaustive analysis. Individual claims can express observations, intent, decisions, or corrections. Attribution does not by itself establish expertise, authority, or truth.
+
+Assess authority for the specific question and scope: a human may be authoritative about an explicitly made decision or desired behavior, while an inspected code revision is stronger evidence of what that revision implements. Neither establishes deployed behavior alone. Reconcile conflicting observations without silently discarding either, and do not treat an agent's interpretation as the human's statement.
+
+### 2.4 Source and Component are different
+
+A Source is a location or body of evidence. A Source can contain zero, one, or many Components.
 
 A repository containing several unrelated packages is one Internal Source with multiple Components. The repository is not itself assumed to be one Component.
+
+### 2.5 Source content profiles
+
+Optional `contentTypes` describe the contents of a Source independently of its internal or external ownership:
+
+- `source-code`: implementation, configuration, and associated source artifacts;
+- `documentation`: documentation or wiki pages describing concepts, intent, or implementation;
+- `api-contract`: callable API specifications or equivalent contract artifacts.
+- `conversation`: human-contributed claims captured incrementally in the workspace-owned conversational Source.
+
+A Source may have multiple profiles. A missing `contentTypes` field means unspecified, not source code or an empty Source. Existing registrations remain valid. Profiles select analysis guidance; they do not establish the accuracy or authority of every claim in the Source.
+
+Documentation may describe concepts and intent even when its implementation details are outdated. A documented implementation claim is not proof of current behavior; use relevant verified implementation evidence for current behavior when available and record conflicts and uncertainty.
 
 ## 3. Knowledge
 
@@ -146,7 +165,7 @@ Do not confuse a Work Process with a future business process model. Business pro
 
 ## 5. Core invariants
 
-1. Source is ground truth.
+1. Sources provide evidence; evaluate each observation's authority, scope, provenance, and uncertainty for the question at hand.
 2. Knowledge is indexed understanding, not a replacement for Source.
 3. Work expresses desired change or investigation.
 4. A Source may contain multiple unrelated Components.
@@ -154,5 +173,5 @@ Do not confuse a Work Process with a future business process model. Business pro
 6. Relationships are typed and directed.
 7. Source-derived Knowledge must retain evidence and confidence.
 8. Skill methodology and workspace-specific Knowledge must not be mixed.
-9. Attached Sources are read-only during attachment and analysis.
+9. Attached artifact and repository Sources are read-only during attachment and analysis. The workspace-owned conversational claim store is writable only through its capture and reset procedures.
 10. The logical Knowledge graph is authoritative Knowledge; `graph.json` is its v1 serialization.

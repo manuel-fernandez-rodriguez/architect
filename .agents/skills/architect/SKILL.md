@@ -15,21 +15,21 @@ Help humans and AI agents understand, design, and evolve software systems that s
 
 Always preserve these distinctions:
 
-- **Source**: ground truth that defines or constrains the system.
+- **Source**: evidence about what defines or constrains the system, including human-contributed claims.
 - **Knowledge**: indexed understanding derived from Sources and Work.
 - **Work**: desired change or investigation and the process used to carry it out.
 
-Source prevails over Knowledge when they conflict. Knowledge helps navigate Source; it never replaces Source.
+Evaluate evidence and interpretations by scope, provenance, authority, and corroboration. A Source observation or an analysis may be mistaken; retain conflicts and uncertainty rather than applying blanket precedence. Knowledge helps navigate evidence; it never replaces it.
 
 Read `ontology/ontology-v1.md` before executing any Architect command.
 
 ## Tool independence
 
-Architect's core workflows must not depend on scripts, shells, package managers, language runtimes, compiler APIs, or separately installed tools.
+Architect's core workflows must not depend on scripts, shells, package managers, language runtimes, compiler APIs, or separately installed tools. Git Source analysis additionally requires an available capability to obtain or verify a local checkout, as described below.
 
 Do not require Python, Bash, PowerShell, Node.js, .NET, Roslyn, Git, or any other executable to execute core commands.
 
-Use the host AI agent's native abilities to inspect accessible Sources and to read, create, and update Architecture Workspace artifacts. Optional tools may be used only when explicitly requested or when they are already available and are not required for the workflow to succeed.
+Use the host AI agent's native abilities to inspect accessible Sources and to read, create, and update Architecture Workspace artifacts. Except for Git checkout preparation, optional tools may be used only when explicitly requested or when they are already available and are not required for the workflow to succeed. Already available optional tools may be used for Git checkout preparation; do not install tools or require a particular implementation. If no suitable checkout capability is available, report the blocker instead of analyzing Git Source content remotely.
 
 Do not create helper scripts as a substitute for carrying out a command.
 
@@ -65,7 +65,7 @@ Treat the three areas below as separate information domains:
 
 1. **Skill resources**: methodology, ontology, command definitions, templates, and schemas. Read-only during normal skill operation.
 2. **Architecture Workspace**: workspace-specific Knowledge and Work. Read and write as authorized by a command.
-3. **Attached Sources**: ground truth. Read-only unless the user explicitly requests a separate source-modification task.
+3. **Attached artifact and repository Sources**: read-only unless the user explicitly requests a separate source-modification task. The workspace-owned conversational Source is maintained only through its capture and reset procedures.
 
 Never persist information about a test system inside the skill directory. Never copy skill methodology into workspace Knowledge. Never modify an attached Source while attaching or analyzing it.
 
@@ -76,7 +76,9 @@ Interpret concise command-like requests according to the referenced command defi
 - `initialize workspace` -> `commands/initialize-workspace.md`
 - `attach internal source` -> `commands/attach-internal-source.md`
 - `attach external source` -> `commands/attach-external-source.md`
+- requests to attach multiple Sources -> use the attachment definitions sequentially for each item's ownership
 - `analyze source` -> `commands/analyze-source.md`
+- `record claim`, correct or remove a conversational claim -> `commands/capture-conversational-claim.md`
 - `reset knowledge` -> `commands/reset-knowledge.md`
 
 The user may express commands conversationally. Examples:
@@ -84,10 +86,25 @@ The user may express commands conversationally. Examples:
 - `Initialize this as an Architecture Workspace named Claims Platform.`
 - `Attach internal source C:\\repos\\claims-service.`
 - `Attach external source using contracts/provider-openapi.yaml.`
+- `Attach the internal repository claims-service in project Claims; its content includes source code and documentation.`
+- `Attach these Sources: internal repository claims-service and external contract contracts/provider-openapi.yaml.`
 - `Analyze source claims-service.`
+- `Record this architectural decision: ...`
 - `Reset knowledge, but keep the Source registrations.`
 
 A literal slash-command implementation is not required. If the host supports direct skill invocation, users may write forms such as `@architect /initialize` or `@architect /attach-internal <location>`.
+
+During ordinary Architect conversations, recognize clear, reusable system observations, business intent, decisions, and corrections relevant to this workspace. Follow `commands/capture-conversational-claim.md` without requiring a command, and notify the user what was recorded. Do not silently capture ambiguous, sensitive, unrelated, speculative, or agent-authored claims. Respect requests not to retain information. Provision the one workspace-owned conversational Source on initialization or, for existing workspaces, idempotently when Architect next operates as described by that command. This provisioning is a separate, narrowly scoped exception to individual command write sets; perform it before their writes, but never before a reset preview. Its empty or incrementally populated store does not need an initial Source analysis.
+
+## Repository-name lookup
+
+When attaching a Source by repository name, before asking the user for a location, organization, or project:
+
+1. Check the host's available native capabilities and already available optional tools for a suitable authenticated repository lookup. Use accessible workspace context, existing Source registrations, and known host configuration to identify possible lookup scope without assuming ownership or identity.
+2. Without asking for permission to perform the read-only check, use a suitable existing authenticated capability to search the scope it can safely determine. Check repository metadata and accessibility as permitted by the applicable attachment command. Do not inspect Source contents or modify, clone, or execute the Source during attachment.
+3. If the lookup yields one unambiguous accessible match, use its reusable location and continue with the attachment command. If the capability is unavailable, the scope cannot be determined, no accessible match is found, or multiple matches remain, report what was checked and ask only for the information needed to proceed. Ask about ownership when it cannot be established; never infer it from location or content type.
+
+Do not install tools, initiate sign-in, request or expose credentials or tokens, bypass access controls, or require a particular platform or executable. A user's own access alone does not establish that the agent can access a repository.
 
 ## General operating rules
 
@@ -105,7 +122,7 @@ A literal slash-command implementation is not required. If the host supports dir
 
 When handling `analyze source`, apply these defaults unless the command definition or the user request overrides them:
 
-1. First analysis of a Source defaults to exhaustive discovery.
+1. First analysis of an artifact or repository Source defaults to exhaustive discovery. Conversational claims use the incremental capture workflow instead.
 2. Subsequent analyses default to incremental discovery.
 3. If incremental scope method is not provided, infer increment in this order:
    - explicit user constraint (date range, file set, commit, area);
@@ -113,6 +130,11 @@ When handling `analyze source`, apply these defaults unless the command definiti
    - detectable file-change signals from accessible Source artifacts.
 4. If no reliable increment boundary can be established, fall back to exhaustive and report why.
 5. Never silently narrow first-time analysis when breadth is omitted.
+6. Use registered content profiles or determine them from selected-Source evidence. Ask for clarification when classification is uncertain; do not assume source code.
+
+When analyzing a repository Source, resolve an explicitly requested revision first. Otherwise, resolve the latest commit of the repository's configured remote default branch; if unavailable, try remote `master`, then remote `main`. If none can be resolved, report the attempts and ask the user which revision or Source to use. Pin the resolved commit for the analysis and record its provenance. Never silently substitute a different revision or a local working tree.
+
+Always analyze a Git Source from a local checkout with a working tree at the selected revision. Use an existing checkout only when its repository identity, clean inspected content, and commit match the pinned revision. Otherwise, prepare an isolated local checkout at the pinned commit outside the user's existing checkout and the Architecture Workspace. Remote file retrieval and Git object views alone do not satisfy this requirement. Do not switch, reset, clean, overwrite, or otherwise modify the user's checkout or remote Source. If a suitable checkout cannot be prepared or verified, stop and report the blocker. An explicit request to analyze local changes is a separate override that uses the requested local working tree and must be identified as such in the results. Repository preparation applies to analysis, not attachment; non-Git Sources retain their existing handling.
 
 When handling reconciliation during `analyze source`:
 
@@ -127,7 +149,7 @@ When handling outbound API-call discovery during `analyze source`:
 
 1. Treat caller-side outbound API evidence extraction as mandatory when such evidence exists.
 2. If outbound evidence exists, create `calls` relationships or one-sided provisional call relationships with explicit evidence.
-3. If no outbound API-call evidence exists in the selected Source (for example event-only services), treat that as valid and report it explicitly.
+3. If inspected implementation has no outbound API-call evidence (for example event-only services), treat that as valid and report it explicitly. If no implementation was inspected, report coverage as not applicable or unverified rather than claiming no calls exist.
 4. Do not silently report successful exhaustive analysis when outbound evidence exists but no call relationships were produced.
 
 ## Process selection

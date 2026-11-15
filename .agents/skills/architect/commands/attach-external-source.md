@@ -8,7 +8,7 @@ Register an External Source in an initialized Architecture Workspace without ass
 
 Required:
 
-- Source location or accessible artifact reference
+- Source location, accessible artifact reference, or repository name
 
 Optional:
 
@@ -17,6 +17,8 @@ Optional:
 - Description
 - Owner or provider
 - Contract version
+- Content types: one or more of `source-code`, `documentation`, `api-contract`
+- Repository lookup context, such as organization or project
 
 Examples include an OpenAPI document, externally owned event schema, provider SDK contract, or authoritative provider artifact available to the agent.
 
@@ -25,8 +27,14 @@ Examples include an OpenAPI document, externally owned event schema, provider SD
 1. Locate and read `architecture-workspace.json`.
 2. Read `knowledge/sources.json`.
 3. Validate ontology version `1.0`.
-4. Determine whether the Source is accessible in the current host context.
+4. Resolve a repository name as described below, if supplied instead of a location. Determine whether the resolved or supplied Source is accessible in the current host context.
 5. Do not fetch credentials, bypass access controls, or invent inaccessible contract content.
+
+## Optional repository-name resolution
+
+When given a repository name without a location, use a suitable authenticated capability already available to the host, if any, to locate matching repositories. A user's own access does not establish that the agent can access a repository. Use provided organization, project, or equivalent context to narrow the lookup; if more than one candidate remains, present the candidates and ask the user to select or clarify. Never guess a match.
+
+Record an unambiguous resolved location or artifact reference that the host can use again; do not store credentials or temporary access tokens. If lookup is unavailable, no match is accessible, or a usable reference cannot be determined, ask for a location or clarification and do not register the bare name as a resolved location. A deferred registration is possible only when the user explicitly requests it and supplies an unambiguous location; report its accessibility accurately. Do not fetch credentials, bypass access controls, or require a platform-specific tool.
 
 ## Identity and duplicate detection
 
@@ -35,6 +43,14 @@ Examples include an OpenAPI document, externally owned event schema, provider SD
 3. Normalize IDs to lowercase kebab-case.
 4. Compare Source ID, normalized location, provider, and visible contract identity with existing registrations.
 5. Preserve an existing equivalent Source rather than duplicating it.
+
+## Batch attachment
+
+For a request containing multiple Sources, apply the single-Source procedure sequentially to each item, using its own location or name, ownership, context, ID, and other supplied metadata. Route internal items through `attach-internal-source.md`; never infer ownership from content type or location. Do not analyze Sources as part of the batch.
+
+Validate the workspace and registry before processing. For each item, resolve identity and check for duplicates against the current registry, including successful earlier items in this batch. If an ID conflicts with a different Source, do not overwrite or treat it as an equivalent duplicate; request clarification or report it unresolved. If an item is ambiguous, inaccessible without an explicitly requested deferred registration, invalid, or otherwise fails individually, report its outcome and continue with other independent items when safe. If clarification is unavailable, mark the item unresolved.
+
+Persist and validate successful registrations sequentially. Stop on workspace-wide validation or registry write failure; do not overwrite the registry with stale state or roll back earlier successful registrations. Report each item as attached, duplicate, unresolved, or failed, and identify any remaining items as not processed. Report any uncertain persistence outcome rather than claiming success.
 
 ## Write set
 
@@ -53,6 +69,7 @@ Append a record conforming to `schemas/sources.schema.json` with:
 - supplied and normalized location or artifact reference;
 - accessibility status;
 - optional provider and contract version;
+- optional user-supplied `contentTypes`; omit the field when unspecified;
 - registration timestamp when reliably available;
 - `analysisStatus`: `not-analyzed`.
 
@@ -61,6 +78,7 @@ Append a record conforming to `schemas/sources.schema.json` with:
 - Do not modify the External Source.
 - Do not copy the entire Source into workspace Knowledge.
 - Do not infer provider behavior beyond supplied evidence.
+- Do not inspect Source contents to infer content types during attachment; defer detection to Analyze Source.
 - Do not analyze or populate graph Knowledge during attachment.
 - Do not create or run scripts.
 
@@ -69,7 +87,7 @@ Append a record conforming to `schemas/sources.schema.json` with:
 1. Re-read `knowledge/sources.json`.
 2. Verify valid JSON and schema conformance.
 3. Verify Source ID uniqueness.
-4. Verify classification is `external`.
+4. Verify the newly registered item's classification is `external`.
 5. Verify the graph was not changed.
 
 ## Response contract
@@ -78,6 +96,8 @@ Report:
 
 - Source ID, name, provider when known, and normalized reference;
 - accessibility and ownership classification;
+- supplied content types, or that they are unspecified;
 - version when supplied or directly evidenced;
 - duplicate status;
+- for a batch, each item's outcome, reason, and any unprocessed items;
 - suggested next command: Analyze Source.
