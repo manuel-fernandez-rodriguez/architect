@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architect/source-snapshot.schema.json",
+  "title": "Architect Source Snapshot Manifest",
+  "type": "object",
+  "required": ["schemaVersion", "sourceId", "kind", "path", "state", "origin", "revision", "verification"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "sourceId": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "kind": { "enum": ["git", "artifact"] },
+    "path": { "const": "snapshot" },
+    "state": { "enum": ["verified", "unverified", "unavailable"] },
+    "origin": { "type": "string", "minLength": 1 },
+    "revision": { "type": ["string", "null"] },
+    "branch": { "type": ["string", "null"] },
+    "selectionMethod": { "type": ["string", "null"] },
+    "resolvedUtc": { "type": ["string", "null"], "format": "date-time" },
+    "verification": { "type": "string", "minLength": 1 },
+    "verifiedUtc": { "type": ["string", "null"], "format": "date-time" },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "digest"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "digest": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "git" }, "state": { "const": "verified" } }, "required": ["kind", "state"] }, "then": { "properties": { "revision": { "type": "string", "minLength": 1 } } } },
+    { "if": { "properties": { "kind": { "const": "artifact" }, "state": { "const": "verified" } }, "required": ["kind", "state"] }, "then": { "required": ["inventory"] } }
+  ],
+  "additionalProperties": false
+}

@@ -23,7 +23,7 @@ Treat this as navigation, not final proof.
 
 ## Phase 2: Source verification
 
-Inspect relevant Internal and External Sources. Verify current implementation, contracts, configuration, and interaction evidence.
+Use the graph to choose relevant Internal and External Sources, then inspect their verified retained snapshots as needed, including multiple Sources when the question requires it. Verify each manifest, identity and revision or inventory before use. Cite the source-relative paths and revision, distinguish missing or partial coverage, and do not infer deployed or latest remote behavior from a snapshot. If a snapshot is missing or unverifiable, report the gap or recover its recorded revision through `commands/retrieve-source-snapshot.md`; never substitute a newer revision silently.
 
 Record Knowledge drift when Source contradicts the graph.
 

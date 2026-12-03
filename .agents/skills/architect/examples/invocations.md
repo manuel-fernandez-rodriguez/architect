@@ -63,7 +63,7 @@ Use the architect skill to attach these Sources:
 - External: contracts/provider-openapi.yaml; content type api-contract.
 ```
 
-Each item is processed separately. Attachment does not analyze Source contents.
+Each item is processed separately. Attachment retrieves and verifies an owned snapshot but does not analyze Source contents or populate the graph. Explicit deferred registration can remain without a snapshot.
 
 ## Analyze
 

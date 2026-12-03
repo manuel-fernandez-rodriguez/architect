@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Register an External Source in an initialized Architecture Workspace without assuming ownership or modifying it.
+Register an External Source and retain a verified workspace snapshot without assuming ownership of or modifying the original.
 
 ## Inputs
 
@@ -19,6 +19,7 @@ Optional:
 - Contract version
 - Content types: one or more of `source-code`, `documentation`, `api-contract`
 - Repository lookup context, such as organization or project
+- Repository branch, tag or commit
 
 Examples include an OpenAPI document, externally owned event schema, provider SDK contract, or authoritative provider artifact available to the agent.
 
@@ -57,6 +58,7 @@ Persist and validate successful registrations sequentially. Stop on workspace-wi
 This command may update only:
 
 - `knowledge/sources.json`
+- the selected Source's owned metadata directory, snapshot and manifest, and safely owned retrieval staging
 
 It must not update the graph or create extracted metadata.
 
@@ -73,10 +75,12 @@ Append a record conforming to `schemas/sources.schema.json` with:
 - registration timestamp when reliably available;
 - `analysisStatus`: `not-analyzed`.
 
+After registration, invoke `retrieve-source-snapshot.md` for an accessible Source, subject to access and copying rights. A failed retrieval leaves the registration `not-analyzed`; report the missing snapshot and blocker, without claiming complete attachment. Explicit deferred registration of an inaccessible Source does not fabricate a snapshot. A duplicate registration is not permission to replace its snapshot.
+
 ## Restrictions
 
 - Do not modify the External Source.
-- Do not copy the entire Source into workspace Knowledge.
+- Copy Source files only into the authorized owned snapshot or staging described by the retrieval procedure.
 - Do not infer provider behavior beyond supplied evidence.
 - Do not inspect Source contents to infer content types during attachment; defer detection to Analyze Source.
 - Do not analyze or populate graph Knowledge during attachment.
@@ -89,6 +93,7 @@ Append a record conforming to `schemas/sources.schema.json` with:
 3. Verify Source ID uniqueness.
 4. Verify the newly registered item's classification is `external`.
 5. Verify the graph was not changed.
+6. When retrieval succeeds, verify the installed snapshot and its manifest against the registered identity and selected revision or inventory; otherwise report that retrieval is incomplete.
 
 ## Response contract
 

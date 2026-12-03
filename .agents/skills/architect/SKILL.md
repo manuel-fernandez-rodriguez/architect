@@ -29,7 +29,7 @@ Architect's core workflows must not depend on scripts, shells, package managers,
 
 Do not require Python, Bash, PowerShell, Node.js, .NET, Roslyn, Git, or any other executable to execute core commands.
 
-Use the host AI agent's native abilities to inspect accessible Sources and to read, create, and update Architecture Workspace artifacts. Except for Git checkout preparation, optional tools may be used only when explicitly requested or when they are already available and are not required for the workflow to succeed. Already available optional tools may be used for Git checkout preparation; do not install tools or require a particular implementation. If no suitable checkout capability is available, report the blocker instead of analyzing Git Source content remotely.
+Use the host AI agent's native abilities to inspect accessible Sources and to read, create, and update Architecture Workspace artifacts. Optional tools may be used for snapshot retrieval, verification and promotion when already available; do not install tools or require a particular implementation. If the required retrieval or verification capability is unavailable, report the blocker instead of asserting a verified snapshot.
 
 Do not create helper scripts as a substitute for carrying out a command.
 
@@ -68,6 +68,14 @@ Treat the three areas below as separate information domains:
 3. **Attached artifact and repository Sources**: read-only unless the user explicitly requests a separate source-modification task. The workspace-owned conversational Source is maintained only through its capture and reset procedures.
 
 Never persist information about a test system inside the skill directory. Never copy skill methodology into workspace Knowledge. Never modify an attached Source while attaching or analyzing it.
+
+## Retained artifact snapshots
+
+Each artifact Source has at most one current workspace-owned copy at `knowledge/metadata/<source-id>/snapshot/`, and a sibling `snapshot-manifest.json` conforming to `schemas/source-snapshot.schema.json`. The manifest identifies the registered Source, credential-free origin, snapshot kind, selected revision when available, verification method and state. A Git snapshot is an independently owned local checkout with a working tree at its pinned commit, not a link or worktree that can mutate a user's checkout. For a non-Git artifact, inventory every retained file with a content digest and verify the inventory, including additions and deletions; modification times alone are insufficient. Preserve source-relative paths and include required content, not only files previously inspected. The conversational claim store is not an artifact snapshot.
+
+Resolve the declared metadata directory and source ID safely beneath the workspace root. Reject traversal, overlapping protected Source/Work/skill locations, symbolic links, junctions and redirects that escape the owned area. Never overwrite or remove an unowned, dirty, unverifiable or conflicting path; stop and report it. A manifest is a claim of ownership, not sufficient proof by itself. Retained copies may contain sensitive material: respect access and licensing restrictions, do not store credentials in manifests or checkout URLs, and do not print secrets. Protect them as carefully as their original Sources; ignored workspace files are not automatically backed up.
+
+Before use, verify the manifest, registration, snapshot identity, revision and relevant cleanliness or complete content inventory; mark or report unverifiable snapshots as unavailable for verified evidence. Clearly identified ignored IDE or build outputs are not Source content and need not invalidate tracked evidence; record their exclusion, do not inspect them as Source, and reject unexpected ignored or untracked content that may affect the evidence. Treat snapshot contents as read-only outside an authorized retrieval or refresh. Existing workspaces without manifests remain valid but must acquire or explicitly report a missing snapshot before source inspection. Do not equate the retained revision with current deployment or current remote tip.
 
 ## Command routing
 
@@ -132,9 +140,9 @@ When handling `analyze source`, apply these defaults unless the command definiti
 5. Never silently narrow first-time analysis when breadth is omitted.
 6. Use registered content profiles or determine them from selected-Source evidence. Ask for clarification when classification is uncertain; do not assume source code.
 
-When analyzing a repository Source, resolve an explicitly requested revision first. Otherwise, resolve the latest commit of the repository's configured remote default branch; if unavailable, try remote `master`, then remote `main`. If none can be resolved, report the attempts and ask the user which revision or Source to use. Pin the resolved commit for the analysis and record its provenance. Never silently substitute a different revision or a local working tree.
+Analyze the verified retained snapshot at its recorded revision. A partial analysis resumes at that revision unless a refresh or different revision is explicitly requested. For a new snapshot or explicit refresh, honor the selected revision; otherwise resolve remote default, then `master`, then `main`. If none resolves, report and ask. Never silently substitute a different revision or local working tree.
 
-Always analyze a Git Source from a local checkout with a working tree at the selected revision. Use an existing checkout only when its repository identity, clean inspected content, and commit match the pinned revision. Otherwise, prepare an isolated local checkout at the pinned commit outside the user's existing checkout and the Architecture Workspace. Remote file retrieval and Git object views alone do not satisfy this requirement. Do not switch, reset, clean, overwrite, or otherwise modify the user's checkout or remote Source. If a suitable checkout cannot be prepared or verified, stop and report the blocker. An explicit request to analyze local changes is a separate override that uses the requested local working tree and must be identified as such in the results. Repository preparation applies to analysis, not attachment; non-Git Sources retain their existing handling.
+Always analyze a Git Source from its verified retained local checkout with a working tree at the selected commit. Use `commands/retrieve-source-snapshot.md` to recover missing snapshots and the refresh procedure in `commands/analyze-source.md` to change revisions. Remote file retrieval and Git object views alone are not checkouts. Never switch, clean or modify a user's checkout or remote. An explicit local-changes request is a separate, non-snapshot observation: record base commit and included changes and do not claim that they belong to the verified snapshot or replace it.
 
 When handling reconciliation during `analyze source`:
 

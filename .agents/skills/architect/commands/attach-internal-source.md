@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Register an Internal Source in an initialized Architecture Workspace without analyzing or modifying that Source.
+Register an Internal Source and retain a verified workspace snapshot without analyzing or modifying the original Source.
 
 ## Inputs
 
@@ -17,6 +17,7 @@ Optional:
 - Description
 - Content types: one or more of `source-code`, `documentation`, `api-contract`
 - Repository lookup context, such as organization or project
+- Repository branch, tag or commit
 
 ## Preconditions
 
@@ -55,8 +56,9 @@ Persist and validate successful registrations sequentially. Stop on workspace-wi
 This command may update only:
 
 - `knowledge/sources.json`
+- the selected Source's owned metadata directory, snapshot and manifest, and safely owned retrieval staging
 
-It must not update `knowledge/graph.json` or create Source-derived metadata.
+It must not update `knowledge/graph.json` or create extracted analysis metadata.
 
 ## Persistence
 
@@ -71,9 +73,11 @@ Append a record conforming to `schemas/sources.schema.json` with:
 - registration timestamp when reliably available;
 - `analysisStatus`: `not-analyzed`.
 
+After registration, invoke `retrieve-source-snapshot.md` for an accessible Source and report the verified revision or capture inventory. A failed retrieval leaves the registration `not-analyzed`; report the missing snapshot and blocker, without claiming complete attachment. Explicit deferred registration of an inaccessible Source does not fabricate a snapshot. A duplicate registration is not permission to replace its snapshot.
+
 ## Restrictions
 
-- Do not copy Source files into the Architecture Workspace.
+- Copy Source files only into the authorized owned snapshot or staging described by the retrieval procedure.
 - Do not modify the Source.
 - Do not execute Source code.
 - Do not inspect Source contents to infer content types during attachment; defer detection to Analyze Source.
@@ -87,6 +91,7 @@ Append a record conforming to `schemas/sources.schema.json` with:
 3. Verify Source ID uniqueness.
 4. Verify the newly registered item's classification is `internal`.
 5. Verify the graph was not changed.
+6. When retrieval succeeds, verify the installed snapshot and its manifest against the registered identity and selected revision or inventory; otherwise report that retrieval is incomplete.
 
 ## Response contract
 

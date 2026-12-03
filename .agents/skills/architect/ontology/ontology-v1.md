@@ -47,6 +47,10 @@ A conversational Source contains claims contributed by humans during conversatio
 
 Assess authority for the specific question and scope: a human may be authoritative about an explicitly made decision or desired behavior, while an inspected code revision is stronger evidence of what that revision implements. Neither establishes deployed behavior alone. Reconcile conflicting observations without silently discarding either, and do not treat an agent's interpretation as the human's statement.
 
+### Source snapshots
+
+A snapshot is a workspace-owned, retained copy of an artifact Source at a recorded revision or content inventory. It is evidence, not the registered original Source or derived Knowledge. One current snapshot per artifact Source is retained; temporary staging supports safe updates, not a permanent history. The conversational Source uses its own claim store. A snapshot does not establish deployment or analysis completeness.
+
 ### 2.4 Source and Component are different
 
 A Source is a location or body of evidence. A Source can contain zero, one, or many Components.
