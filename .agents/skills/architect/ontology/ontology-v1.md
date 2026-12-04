@@ -47,6 +47,14 @@ A conversational Source contains claims contributed by humans during conversatio
 
 Assess authority for the specific question and scope: a human may be authoritative about an explicitly made decision or desired behavior, while an inspected code revision is stronger evidence of what that revision implements. Neither establishes deployed behavior alone. Reconcile conflicting observations without silently discarding either, and do not treat an agent's interpretation as the human's statement.
 
+### Project-management Source
+
+A project-management Source is a live, selectively queried body of evidence about Work, intent, decisions, constraints, and other architecturally relevant information. It is an evidence modality independent of internal or external ownership and of provider technology. Explicit registration uses the sole content profile `project-management`; a missing profile never denotes this modality. A distinct artifact Source may still be attached for exported documents or repository content.
+
+Its reusable, credential-free location, selected scope, query selection policy, and any provider-specific access information identify what may be queried; they are not proof that the agent has access. A user or agent may supply the information needed for any provider, but inspection requires an available authenticated read-only capability. Do not retain an entire copy of the tool as a Source snapshot. Store only authorized, minimal evidence and coverage, with item identity, provenance, scope, observation time, confidence and uncertainty.
+
+Work items can provide evidence of business terminology, requirements, decisions and their rationale, constraints, planned changes, risks, defects, relationships and other relevant information. These examples do not limit discovery. Most items remain evidence rather than graph nodes; a relevant initiative may be referenced by a Task. Item status or a link alone does not establish implementation, deployment, runtime behavior, identity, or a technical dependency. Preserve conflicting evidence and distinguish intent from observed implementation.
+
 ### Source snapshots
 
 A snapshot is a workspace-owned, retained copy of an artifact Source at a recorded revision or content inventory. It is evidence, not the registered original Source or derived Knowledge. One current snapshot per artifact Source is retained; temporary staging supports safe updates, not a permanent history. The conversational Source uses its own claim store. A snapshot does not establish deployment or analysis completeness.
@@ -63,10 +71,11 @@ Optional `contentTypes` describe the contents of a Source independently of its i
 
 - `source-code`: implementation, configuration, and associated source artifacts;
 - `documentation`: documentation or wiki pages describing concepts, intent, or implementation;
-- `api-contract`: callable API specifications or equivalent contract artifacts.
-- `conversation`: human-contributed claims captured incrementally in the workspace-owned conversational Source.
+- `api-contract`: callable API specifications or equivalent contract artifacts;
+- `conversation`: human-contributed claims captured incrementally in the workspace-owned conversational Source;
+- `project-management`: selectively queried live project-management evidence, registered explicitly and independently of provider.
 
-A Source may have multiple profiles. A missing `contentTypes` field means unspecified, not source code or an empty Source. Existing registrations remain valid. Profiles select analysis guidance; they do not establish the accuracy or authority of every claim in the Source.
+An artifact Source may have multiple artifact profiles. The conversational and project-management modalities use their respective sole profiles and distinct lifecycles; do not infer either from a missing field or combine them with artifact profiles. A missing `contentTypes` field means unspecified, not source code or an empty Source. Existing registrations remain valid. Profiles select analysis guidance; they do not establish the accuracy or authority of every claim in the Source.
 
 Documentation may describe concepts and intent even when its implementation details are outdated. A documented implementation claim is not proof of current behavior; use relevant verified implementation evidence for current behavior when available and record conflicts and uncertainty.
 

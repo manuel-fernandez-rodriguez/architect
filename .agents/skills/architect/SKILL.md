@@ -33,6 +33,10 @@ Use the host AI agent's native abilities to inspect accessible Sources and to re
 
 Do not create helper scripts as a substitute for carrying out a command.
 
+## Source authentication
+
+When any Source operation requires authenticated access, follow `commands/source-authentication.md`. It defines the shared access and optional user-managed credential procedure; operation-specific identity, scope, read-only and persistence requirements still apply. Do not assume a user's access or a prior successful operation proves access in the current host.
+
 ## Terminal command robustness
 
 When terminal usage is optional, prefer native file read/write/update operations over shell commands.
@@ -65,7 +69,7 @@ Treat the three areas below as separate information domains:
 
 1. **Skill resources**: methodology, ontology, command definitions, templates, and schemas. Read-only during normal skill operation.
 2. **Architecture Workspace**: workspace-specific Knowledge and Work. Read and write as authorized by a command.
-3. **Attached artifact and repository Sources**: read-only unless the user explicitly requests a separate source-modification task. The workspace-owned conversational Source is maintained only through its capture and reset procedures.
+3. **Attached Sources**: read-only unless the user explicitly requests a separate source-modification task. The workspace-owned conversational Source is maintained only through its capture and reset procedures.
 
 Never persist information about a test system inside the skill directory. Never copy skill methodology into workspace Knowledge. Never modify an attached Source while attaching or analyzing it.
 
@@ -75,7 +79,7 @@ Each artifact Source has at most one current workspace-owned copy at `knowledge/
 
 Resolve the declared metadata directory and source ID safely beneath the workspace root. Reject traversal, overlapping protected Source/Work/skill locations, symbolic links, junctions and redirects that escape the owned area. Never overwrite or remove an unowned, dirty, unverifiable or conflicting path; stop and report it. A manifest is a claim of ownership, not sufficient proof by itself. Retained copies may contain sensitive material: respect access and licensing restrictions, do not store credentials in manifests or checkout URLs, and do not print secrets. Protect them as carefully as their original Sources; ignored workspace files are not automatically backed up.
 
-Before use, verify the manifest, registration, snapshot identity, revision and relevant cleanliness or complete content inventory; mark or report unverifiable snapshots as unavailable for verified evidence. Clearly identified ignored IDE or build outputs are not Source content and need not invalidate tracked evidence; record their exclusion, do not inspect them as Source, and reject unexpected ignored or untracked content that may affect the evidence. Treat snapshot contents as read-only outside an authorized retrieval or refresh. Existing workspaces without manifests remain valid but must acquire or explicitly report a missing snapshot before source inspection. Do not equate the retained revision with current deployment or current remote tip.
+Before use, verify the manifest, registration, snapshot identity, revision and relevant cleanliness or complete content inventory; mark or report unverifiable snapshots as unavailable for verified evidence. Clearly identified ignored IDE or build outputs are not Source content and need not invalidate tracked evidence; record their exclusion, do not inspect them as Source, and reject unexpected ignored or untracked content that may affect the evidence. Treat snapshot contents as read-only outside an authorized retrieval or refresh. Existing workspaces without manifests remain valid but must acquire or explicitly report a missing artifact snapshot before inspecting that artifact Source. Live project-management and conversational Sources do not require artifact snapshots. Do not equate the retained revision with current deployment or current remote tip.
 
 ## Command routing
 
@@ -84,6 +88,7 @@ Interpret concise command-like requests according to the referenced command defi
 - `initialize workspace` -> `commands/initialize-workspace.md`
 - `attach internal source` -> `commands/attach-internal-source.md`
 - `attach external source` -> `commands/attach-external-source.md`
+- explicitly identified live project-management Source -> `commands/attach-project-management-source.md` through its internal or external ownership route
 - requests to attach multiple Sources -> use the attachment definitions sequentially for each item's ownership
 - `analyze source` -> `commands/analyze-source.md`
 - `record claim`, correct or remove a conversational claim -> `commands/capture-conversational-claim.md`
@@ -95,6 +100,7 @@ The user may express commands conversationally. Examples:
 - `Attach internal source C:\\repos\\claims-service.`
 - `Attach external source using contracts/provider-openapi.yaml.`
 - `Attach the internal repository claims-service in project Claims; its content includes source code and documentation.`
+- `Attach the internal project-management Source at <location>, scoped to <project and areas>.`
 - `Attach these Sources: internal repository claims-service and external contract contracts/provider-openapi.yaml.`
 - `Analyze source claims-service.`
 - `Record this architectural decision: ...`
@@ -112,7 +118,7 @@ When attaching a Source by repository name, before asking the user for a locatio
 2. Without asking for permission to perform the read-only check, use a suitable existing authenticated capability to search the scope it can safely determine. Check repository metadata and accessibility as permitted by the applicable attachment command. Do not inspect Source contents or modify, clone, or execute the Source during attachment.
 3. If the lookup yields one unambiguous accessible match, use its reusable location and continue with the attachment command. If the capability is unavailable, the scope cannot be determined, no accessible match is found, or multiple matches remain, report what was checked and ask only for the information needed to proceed. Ask about ownership when it cannot be established; never infer it from location or content type.
 
-Do not install tools, initiate sign-in, request or expose credentials or tokens, bypass access controls, or require a particular platform or executable. A user's own access alone does not establish that the agent can access a repository.
+Follow `commands/source-authentication.md` when authentication is needed. Do not install tools, request secrets in chat, expose credentials, bypass access controls, or require a particular platform or executable. A user's own access alone does not establish that the agent can access a repository.
 
 ## General operating rules
 
@@ -125,6 +131,8 @@ Do not install tools, initiate sign-in, request or expose credentials or tokens,
 7. Do not invent inaccessible Source content.
 8. Re-read and validate every artifact changed by the command.
 9. Report what changed, what was preserved, what could not be verified, and the recommended next action.
+
+Before a workspace operation reads or writes the registry, graph or Source metadata, safely check the declared metadata directory's immediate Source-ID directories for `live-analysis-journal.json`, including directories without a current registration. Do not follow unsafe links or redirects; if the directory cannot be safely enumerated, stop and report the blocker. An incomplete journal blocks normal use of affected artifacts; follow recovery in `commands/analyze-project-management-source.md` and do not present a partially promoted graph as consistent. An orphaned, mismatched, unowned or otherwise ambiguous journal is a blocker, not permission to delete or automatically adopt it. This guard applies only to the new live-Source journal and does not change artifact refresh or conversational provisioning rules.
 
 ## Analyze Source defaults
 
@@ -140,7 +148,9 @@ When handling `analyze source`, apply these defaults unless the command definiti
 5. Never silently narrow first-time analysis when breadth is omitted.
 6. Use registered content profiles or determine them from selected-Source evidence. Ask for clarification when classification is uncertain; do not assume source code.
 
-Analyze the verified retained snapshot at its recorded revision. A partial analysis resumes at that revision unless a refresh or different revision is explicitly requested. For a new snapshot or explicit refresh, honor the selected revision; otherwise resolve remote default, then `master`, then `main`. If none resolves, report and ask. Never silently substitute a different revision or local working tree.
+An explicitly registered sole `project-management` profile instead uses `commands/analyze-project-management-source.md`: its first analysis is a bounded live query, later analysis uses supported change signals, and neither uses an artifact snapshot. This exception does not change artifact defaults or the conversational capture lifecycle.
+
+For an artifact Source, analyze the verified retained snapshot at its recorded revision. A partial analysis resumes at that revision unless a refresh or different revision is explicitly requested. For a new snapshot or explicit refresh, honor the selected revision; otherwise resolve remote default, then `master`, then `main`. If none resolves, report and ask. Never silently substitute a different revision or local working tree.
 
 Always analyze a Git Source from its verified retained local checkout with a working tree at the selected commit. Use `commands/retrieve-source-snapshot.md` to recover missing snapshots and the refresh procedure in `commands/analyze-source.md` to change revisions. Remote file retrieval and Git object views alone are not checkouts. Never switch, clean or modify a user's checkout or remote. An explicit local-changes request is a separate, non-snapshot observation: record base commit and included changes and do not claim that they belong to the verified snapshot or replace it.
 

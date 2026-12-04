@@ -6,6 +6,8 @@ Use the AI agent's native inspection and search abilities to derive or refresh K
 
 No language-specific extractor or particular external tool is required. Git Source analysis requires an available capability to obtain or verify a local checkout.
 
+After resolving a registered Source, route an explicit sole `project-management` profile to `analyze-project-management-source.md` instead of the artifact phases, snapshot preconditions and breadth defaults below. Reject a mixed live/artifact or live/conversation profile rather than guessing. A missing profile remains an unspecified artifact profile and never selects the live path. The conversational Source retains its separate capture lifecycle.
+
 ## Inputs
 
 Required:

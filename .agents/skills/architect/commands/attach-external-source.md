@@ -4,6 +4,8 @@
 
 Register an External Source and retain a verified workspace snapshot without assuming ownership of or modifying the original.
 
+When the user explicitly identifies a live project-management Source, use `attach-project-management-source.md` instead of this artifact procedure, retaining `external` ownership. Do not select the live path from a missing content profile or apply snapshot retrieval to it. The batch rules below still apply per item.
+
 ## Inputs
 
 Required:
@@ -28,14 +30,14 @@ Examples include an OpenAPI document, externally owned event schema, provider SD
 1. Locate and read `architecture-workspace.json`.
 2. Read `knowledge/sources.json`.
 3. Validate ontology version `1.0`.
-4. Resolve a repository name as described below, if supplied instead of a location. Determine whether the resolved or supplied Source is accessible in the current host context.
-5. Do not fetch credentials, bypass access controls, or invent inaccessible contract content.
+4. Resolve a repository name as described below, if supplied instead of a location. Determine whether the resolved or supplied Source is accessible in the current host context; when authentication is needed, follow `source-authentication.md`.
+5. Do not bypass access controls or invent inaccessible contract content.
 
 ## Optional repository-name resolution
 
 When given a repository name without a location, use a suitable authenticated capability already available to the host, if any, to locate matching repositories. A user's own access does not establish that the agent can access a repository. Use provided organization, project, or equivalent context to narrow the lookup; if more than one candidate remains, present the candidates and ask the user to select or clarify. Never guess a match.
 
-Record an unambiguous resolved location or artifact reference that the host can use again; do not store credentials or temporary access tokens. If lookup is unavailable, no match is accessible, or a usable reference cannot be determined, ask for a location or clarification and do not register the bare name as a resolved location. A deferred registration is possible only when the user explicitly requests it and supplies an unambiguous location; report its accessibility accurately. Do not fetch credentials, bypass access controls, or require a platform-specific tool.
+Record an unambiguous resolved location or artifact reference that the host can use again; do not store credentials or temporary access tokens. If lookup is unavailable, no match is accessible, or a usable reference cannot be determined, ask for a location or clarification and do not register the bare name as a resolved location. A deferred registration is possible only when the user explicitly requests it and supplies an unambiguous location; report its accessibility accurately. Follow `source-authentication.md` for authorized credential use; do not bypass access controls or require a platform-specific tool.
 
 ## Identity and duplicate detection
 
