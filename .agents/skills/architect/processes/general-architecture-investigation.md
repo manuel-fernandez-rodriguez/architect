@@ -23,7 +23,9 @@ Treat this as navigation, not final proof.
 
 ## Phase 2: Source verification
 
-Use the graph to choose relevant Internal and External Sources, then inspect their verified retained snapshots as needed, including multiple Sources when the question requires it. Verify each manifest, identity and revision or inventory before use. Cite the source-relative paths and revision, distinguish missing or partial coverage, and do not infer deployed or latest remote behavior from a snapshot. If a snapshot is missing or unverifiable, report the gap or recover its recorded revision through `commands/retrieve-source-snapshot.md`; never substitute a newer revision silently.
+Use the graph to choose relevant Internal and External Sources, including multiple Sources when the question requires it. For artifact Sources, inspect verified retained snapshots as needed. Verify each manifest, identity and revision or inventory before use. Cite the source-relative paths and revision, distinguish missing or partial coverage, and do not infer deployed or latest remote behavior from a snapshot. If a snapshot is missing or unverifiable, report the gap or recover its recorded revision through `commands/retrieve-source-snapshot.md`; never substitute a newer revision silently.
+
+For a live `project-management` Source, do not request or imply a snapshot. Use `commands/project-management-access.md` to recheck current authenticated access to the selected scope before targeted, authorized read-only retrieval when the question requires current evidence; prior attachment or analysis does not prove current access. Cite item and field locators, observed version or update time and retrieval time when available, scope, coverage and uncertainty. Existing metadata is a prior observation, not proof of current provider state. A targeted investigation does not advance the general analysis checkpoint or update Source metadata or graph unless a separate authorized analysis is requested. Report inaccessible items and gaps. Use the conversational claim store for conversational Source evidence rather than a snapshot.
 
 Record Knowledge drift when Source contradicts the graph.
 

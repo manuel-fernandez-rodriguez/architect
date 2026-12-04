@@ -19,7 +19,7 @@
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
-            "items": { "enum": ["source-code", "documentation", "api-contract", "conversation"] }
+            "items": { "enum": ["source-code", "documentation", "api-contract", "conversation", "project-management"] }
           },
           "location": { "type": "string", "minLength": 1 },
           "normalizedLocation": { "type": ["string", "null"] },
@@ -30,6 +30,27 @@
           "analysisStatus": { "enum": ["not-analyzed", "partial", "analyzed", "stale", "failed"] },
           "registeredUtc": { "type": ["string", "null"], "format": "date-time" },
           "lastAnalyzedUtc": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "if": {
+          "required": ["contentTypes"],
+          "properties": {
+            "contentTypes": { "contains": { "const": "project-management" } }
+          }
+        },
+        "then": {
+          "required": ["projectManagement"],
+          "properties": {
+            "contentTypes": { "maxItems": 1 },
+            "projectManagement": {
+              "type": "object",
+              "required": ["scope"],
+              "properties": {
+                "scope": { "type": "string", "minLength": 1 },
+                "recentCompletionWindow": { "type": "string", "minLength": 1 }
+              },
+              "additionalProperties": true
+            }
+          }
         },
         "additionalProperties": true
       }
