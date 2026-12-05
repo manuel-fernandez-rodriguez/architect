@@ -18,10 +18,15 @@ Optional:
 
 ## Preconditions
 
-1. Determine the current workspace root using the host agent's native workspace context.
+1. Determine the current workspace root using the host agent's native workspace
+context.
 2. Check for `architecture-workspace.json` at that root.
-3. If it exists, do not overwrite or reinitialize. Validate and report the existing workspace instead.
-4. Do not initialize an attached Source folder unless the user explicitly selected it as the Architecture Workspace.
+3. If it exists, do not overwrite or reinitialize. Validate and report the
+existing
+   workspace instead.
+4. Do not initialize an attached Source folder unless the user explicitly
+selected it
+   as the Architecture Workspace.
 
 ## Write set
 
@@ -40,19 +45,28 @@ Use the files under `templates/` as structural templates.
 ## Procedure
 
 1. Create the listed directories if absent.
-2. Create `architecture-workspace.json` using `templates/architecture-workspace.json`.
+2. Create `architecture-workspace.json` using
+`templates/architecture-workspace.json`.
 3. Set the requested name and optional description.
 4. Set `ontologyVersion` to `1.0`.
-5. Set a current UTC timestamp when the host reliably provides it; otherwise use `null` and report that omission.
-6. Create `knowledge/sources.json` from `templates/sources.json`, with the single conversational registration specified by `capture-conversational-claim.md`.
+5. Set a current UTC timestamp when the host reliably provides it; otherwise use
+   `null` and report that omission.
+6. Create `knowledge/sources.json` from `templates/sources.json`, with the
+single
+   conversational registration specified by `capture-conversational-claim.md`.
 7. Create `knowledge/graph.json` from `templates/graph.json`.
-8. Create the empty conversational claim store from `templates/conversational-claims.json`. Do not add samples, placeholder claims, Components, Concepts, or domain Knowledge.
+8. Create the empty conversational claim store from
+`templates/conversational-claims.json`.
+   Do not add samples, placeholder claims, Components, Concepts, or domain
+   Knowledge.
 
 ## Invariants
 
 - Skill files remain unchanged.
 - Attached Source content is not read or modified.
-- `sources` contains only the workspace-owned conversational Source; its claim store is empty.
+- `sources` contains only the workspace-owned conversational Source; its claim
+store is
+  empty.
 - Graph `nodes` and `relationships` are empty.
 - The graph's ontology version is `1.0`.
 
@@ -65,7 +79,9 @@ After writing:
 3. Verify all required properties from the corresponding schemas.
 4. Verify the relative paths declared in `architecture-workspace.json` exist.
 5. Verify no domain or sample Knowledge was introduced.
-6. Verify the conversational registration and empty claim store conform to their schemas and point to the same Source ID.
+6. Verify the conversational registration and empty claim store conform to
+their schemas
+   and point to the same Source ID.
 
 ## Response contract
 

@@ -1,6 +1,7 @@
 # Example invocations
 
-The exact UI syntax depends on the Copilot host. These examples express the stable Architect command vocabulary.
+The exact UI syntax depends on the Copilot host. These examples express the
+stable Architect command vocabulary.
 
 ## Initialize
 
@@ -52,7 +53,9 @@ Organization: Example Organization
 Project: Claims
 ```
 
-The host must have an appropriate authenticated lookup capability; otherwise provide a location. Repository access is not inferred from the user's access alone.
+The host must have an appropriate authenticated lookup capability; otherwise
+provide a location. Repository access is not inferred from the user's access
+alone.
 
 ## Attach a project-management Source
 
@@ -66,18 +69,32 @@ Scope: Example project, delivery area
 Recent completion window: 90 days
 ```
 
-Provide ownership and enough non-secret provider-specific access information when needed. The address identifies the Source and must not contain credentials; authentication is separate and generally required. If no suitable read-only connection exists, configure one through the host or provider's secure interface. The agent may initiate a supported secure sign-in only with your explicit approval; do not provide passwords or tokens in chat. Access is verified again for later operations. You may explicitly request deferred registration if access is not yet available. The Source is not downloaded as a snapshot, and attachment does not analyze items. Azure DevOps, Jira, and other accessible tools use the same Source model.
+Provide ownership and enough non-secret provider-specific access information
+when
+needed. The address identifies the Source and must not contain credentials;
+authentication is separate and generally required. If no suitable read-only
+connection exists, configure one through the host or provider's secure
+interface.
+The agent may initiate a supported secure sign-in only with your explicit
+approval; do not provide passwords or tokens in chat. Access is verified again
+for later operations. You may explicitly request deferred registration if access
+is not yet available. The Source is not downloaded as a snapshot, and attachment
+does not analyze items. Azure DevOps, Jira, and other accessible tools use the
+same Source model.
 
 ## Attach a batch
 
 ```text
 Use the architect skill to attach these Sources:
 
-- Internal: repository claims-service in organization Example Organization, project Claims; content types source-code and documentation.
+- Internal: repository claims-service in organization Example Organization,
+  project Claims; content types source-code and documentation.
 - External: contracts/provider-openapi.yaml; content type api-contract.
 ```
 
-Each item is processed separately. Attachment retrieves and verifies an owned snapshot but does not analyze Source contents or populate the graph. Explicit deferred registration can remain without a snapshot.
+Each item is processed separately. Attachment retrieves and verifies an owned
+snapshot but does not analyze Source contents or populate the graph. Explicit
+deferred registration can remain without a snapshot.
 
 ## Analyze
 
@@ -93,7 +110,14 @@ Source: my-awesome-repository
 ```text
 Use the architect skill.
 
-Record this decision: The claims service must retain the original invoice currency.
+Record this decision: The claims service must retain the original invoice
+currency.
 ```
 
-The same capture procedure can recognize a clear relevant statement during normal conversation and reports what it records. For example, a user can later say `Correct the recorded decision: ...` or `Remove that recorded claim`. Ambiguous or sensitive statements require clarification or are not persisted. The claim is evidence of a human statement, not proof of deployed behavior.
+The same capture procedure can recognize a clear relevant statement during
+normal
+conversation and reports what it records. For example, a user can later say
+`Correct the recorded decision: ...` or `Remove that recorded claim`. Ambiguous
+or
+sensitive statements require clarification or are not persisted. The claim is
+evidence of a human statement, not proof of deployed behavior.
