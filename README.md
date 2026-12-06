@@ -27,4 +27,11 @@ its state.
 3. Ask the agent: `Use the architecture-workspace skill to initialize this
    workspace.`
 4. Then attach a source with an explicit path.
+5. Analyze the attached Source to create factual Knowledge.
+6. Ask the agent to `Review the architecture` or `Generate architectural
+   insights` to create the isolated reasoning artifact at
+   `knowledge/reasoning.json`.
+
+The review operation can also backfill an existing workspace from its committed
+Knowledge without reanalyzing Sources.
 

@@ -35,6 +35,7 @@ This command may create only:
 - `architecture-workspace.json`
 - `knowledge/sources.json`
 - `knowledge/graph.json`
+- `knowledge/reasoning.json`
 - `knowledge/conversational-claims.json`
 - `knowledge/metadata/`
 - `work/tasks/`
@@ -55,10 +56,11 @@ Use the files under `templates/` as structural templates.
 single
    conversational registration specified by `capture-conversational-claim.md`.
 7. Create `knowledge/graph.json` from `templates/graph.json`.
-8. Create the empty conversational claim store from
+8. Create the empty reasoning artifact from `templates/reasoning.json`.
+9. Create the empty conversational claim store from
 `templates/conversational-claims.json`.
-   Do not add samples, placeholder claims, Components, Concepts, or domain
-   Knowledge.
+   Do not add samples, placeholder claims, Components, Concepts, reasoning
+   items, or domain Knowledge.
 
 ## Invariants
 
@@ -68,7 +70,8 @@ single
 store is
   empty.
 - Graph `nodes` and `relationships` are empty.
-- The graph's ontology version is `1.0`.
+- Reasoning `items` and `relationships` are empty.
+- The graph and reasoning ontology versions are `1.0`.
 
 ## Validation
 
@@ -79,9 +82,10 @@ After writing:
 3. Verify all required properties from the corresponding schemas.
 4. Verify the relative paths declared in `architecture-workspace.json` exist.
 5. Verify no domain or sample Knowledge was introduced.
-6. Verify the conversational registration and empty claim store conform to
-their schemas
-   and point to the same Source ID.
+6. Verify the empty reasoning artifact conforms to
+   `schemas/reasoning.schema.json`.
+7. Verify the conversational registration and empty claim store conform to
+   their schemas and point to the same Source ID.
 
 ## Response contract
 

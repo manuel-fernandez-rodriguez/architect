@@ -51,6 +51,16 @@ Command: Analyze Source
 Source: my-awesome-repo
 ```
 
+Then review the committed Knowledge:
+
+```text
+Review the architecture.
+```
+
+This creates or updates the isolated `knowledge/reasoning.json` artifact. It
+can backfill an existing workspace with partial Source analysis and does not
+require reanalyzing Sources.
+
 Initialization also creates one empty, workspace-owned conversational Source.
 During normal Architect work, clear relevant human claims are captured
 incrementally

@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architect/reasoning.schema.json",
+  "title": "Architect Reasoning Graph",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "reasoningOntologyVersion",
+    "items",
+    "relationships",
+    "provenance"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "reasoningOntologyVersion": { "const": "1.0" },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "relationships": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/relationship" }
+    },
+    "provenance": { "$ref": "#/$defs/provenance" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "confidence": {
+      "type": "string",
+      "enum": ["confirmed", "high", "medium", "low"]
+    },
+    "evidenceSupport": {
+      "type": "string",
+      "enum": ["none", "weak", "one-sided", "corroborated", "strong"]
+    },
+    "materiality": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "reviewStatus": {
+      "type": "string",
+      "enum": ["none", "needed", "in-review", "resolved"]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "under-review",
+        "accepted",
+        "rejected",
+        "superseded",
+        "expired",
+        "active",
+        "stale",
+        "resolved",
+        "contradicted",
+        "testing",
+        "confirmed",
+        "refuted",
+        "indeterminate",
+        "reversed",
+        "implemented",
+        "identified",
+        "planned",
+        "in-progress",
+        "waived",
+        "open",
+        "mitigated",
+        "materialized",
+        "closed",
+        "evaluating",
+        "pursued",
+        "declined",
+        "realized"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "observation",
+        "concern",
+        "hypothesis",
+        "decision",
+        "recommendation",
+        "debt",
+        "risk",
+        "opportunity"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "required": ["sourceIds", "nodeIds", "relationshipIds"],
+      "properties": {
+        "sourceIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "nodeIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "relationshipIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "creator": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["agent", "human", "system"] },
+        "runId": { "type": ["string", "null"], "minLength": 1 },
+        "workId": { "type": ["string", "null"], "minLength": 1 },
+        "claimId": { "type": ["string", "null"], "minLength": 1 },
+        "actor": { "type": ["string", "null"], "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "evidenceRole": {
+      "type": "string",
+      "enum": [
+        "observed-fact",
+        "supports",
+        "contradicts",
+        "rationale",
+        "alternative-rejected",
+        "validation",
+        "human-assertion",
+        "implementation-result"
+      ]
+    },
+    "evidenceReference": {
+      "type": "object",
+      "required": ["role", "kind", "id"],
+      "properties": {
+        "role": { "$ref": "#/$defs/evidenceRole" },
+        "kind": {
+          "enum": [
+            "knowledge-node",
+            "knowledge-relationship",
+            "source-evidence",
+            "source",
+            "claim",
+            "work",
+            "reasoning-item"
+          ]
+        },
+        "id": { "type": "string", "minLength": 1 },
+        "sourceId": { "type": ["string", "null"], "minLength": 1 },
+        "locator": { "type": ["string", "null"], "minLength": 1 },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "method": { "type": ["string", "null"], "minLength": 1 },
+        "notes": { "type": ["string", "null"] }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "kind": { "const": "source-evidence" } },
+            "required": ["kind"]
+          },
+          "then": {
+            "required": ["sourceId", "locator"],
+            "properties": {
+              "sourceId": { "type": "string", "minLength": 1 },
+              "locator": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "supersession": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "statement",
+        "status",
+        "scope",
+        "confidence",
+        "evidenceSupport",
+        "materiality",
+        "reviewStatus",
+        "evidence",
+        "createdBy",
+        "createdUtc",
+        "lastReviewedUtc",
+        "supersedes",
+        "supersededBy"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "$ref": "#/$defs/kind" },
+        "statement": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/$defs/status" },
+        "scope": { "$ref": "#/$defs/scope" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "evidenceSupport": { "$ref": "#/$defs/evidenceSupport" },
+        "materiality": { "$ref": "#/$defs/materiality" },
+        "reviewStatus": { "$ref": "#/$defs/reviewStatus" },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidenceReference" }
+        },
+        "createdBy": { "$ref": "#/$defs/creator" },
+        "createdUtc": { "type": ["string", "null"], "format": "date-time" },
+        "lastReviewedUtc": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "supersedes": { "$ref": "#/$defs/supersession" },
+        "supersededBy": { "$ref": "#/$defs/supersession" },
+        "unresolvedReason": { "type": ["string", "null"] },
+        "unresolvedQuestions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "rationale": { "type": ["string", "null"] },
+        "alternatives": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "relationshipType": {
+      "type": "string",
+      "enum": [
+        "about",
+        "derived-from",
+        "supported-by",
+        "contradicted-by",
+        "concerns",
+        "affects",
+        "depends-on",
+        "motivates",
+        "addresses",
+        "mitigates",
+        "creates-risk",
+        "enables-opportunity",
+        "recommends",
+        "decides",
+        "implements",
+        "validates",
+        "supersedes",
+        "duplicates"
+      ]
+    },
+    "endpointKind": {
+      "type": "string",
+      "enum": [
+        "knowledge-node",
+        "knowledge-relationship",
+        "reasoning-item",
+        "source",
+        "claim",
+        "work"
+      ]
+    },
+    "relationship": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "from",
+        "to",
+        "fromKind",
+        "toKind",
+        "confidence",
+        "evidenceSupport",
+        "reviewStatus",
+        "evidence",
+        "createdBy",
+        "createdUtc"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "$ref": "#/$defs/relationshipType" },
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "fromKind": { "$ref": "#/$defs/endpointKind" },
+        "toKind": { "$ref": "#/$defs/endpointKind" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "evidenceSupport": { "$ref": "#/$defs/evidenceSupport" },
+        "reviewStatus": { "$ref": "#/$defs/reviewStatus" },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidenceReference" }
+        },
+        "createdBy": { "$ref": "#/$defs/creator" },
+        "createdUtc": { "type": ["string", "null"], "format": "date-time" },
+        "status": { "$ref": "#/$defs/status" },
+        "supersedes": { "$ref": "#/$defs/supersession" },
+        "supersededBy": { "$ref": "#/$defs/supersession" },
+        "notes": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "sourceCoverage": {
+      "type": "object",
+      "required": [
+        "sourceId",
+        "retrievalStatus",
+        "analysisStatus",
+        "coverage"
+      ],
+      "properties": {
+        "sourceId": { "type": "string", "minLength": 1 },
+        "retrievalStatus": {
+          "enum": ["available", "unavailable", "unverified", "not-applicable"]
+        },
+        "analysisStatus": { "type": "string", "minLength": 1 },
+        "coverage": {
+          "enum": [
+            "not-analyzed",
+            "partial",
+            "incremental",
+            "exhaustive",
+            "targeted",
+            "unavailable"
+          ]
+        },
+        "lastAnalyzedUtc": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "notes": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "knowledgeGraphRevision",
+        "sourceIds",
+        "analysisCoverage",
+        "lastRunId",
+        "lastRunUtc",
+        "sourceCoverage"
+      ],
+      "properties": {
+        "knowledgeGraphRevision": { "type": ["string", "null"] },
+        "sourceIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "analysisCoverage": { "enum": ["none", "partial", "complete-within-scope"] },
+        "lastRunId": { "type": ["string", "null"], "minLength": 1 },
+        "lastRunUtc": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "sourceCoverage": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sourceCoverage" }
+        },
+        "workRevision": { "type": ["string", "null"] },
+        "claimsRevision": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    }
+  }
+}
