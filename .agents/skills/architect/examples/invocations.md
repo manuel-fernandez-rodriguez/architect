@@ -105,6 +105,27 @@ Command: Analyze Source
 Source: my-awesome-repository
 ```
 
+## Review the architecture
+
+```text
+Use the architect skill.
+
+Command: Review the Architecture
+Scope: Current Knowledge
+Priority: Risks, public contracts, and unresolved dependencies
+```
+
+Equivalent concise phrasing:
+
+```text
+Generate architectural insights from the existing Knowledge.
+```
+
+For an existing workspace with partially analyzed Sources, this performs a
+backfill from committed Knowledge. It does not require Source reanalysis. For a
+fresh workspace, analyze the attached Sources first, then review the
+architecture. Retrieval alone does not provide evidence for reasoning.
+
 ## Capture conversational evidence
 
 ```text

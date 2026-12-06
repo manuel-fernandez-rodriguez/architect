@@ -36,7 +36,9 @@ corroboration. A Source observation or an analysis may be mistaken; retain
 conflicts and uncertainty rather than applying blanket precedence. Knowledge
 helps navigate evidence; it never replaces it.
 
-Read `ontology/ontology-v1.md` before executing any Architect command.
+Read `ontology/ontology-v1.md` before executing any Architect command. Read
+`ontology/reasoning-ontology-v1.md` before executing the architecture-review
+command.
 
 ## Tool independence
 
@@ -139,6 +141,8 @@ definition:
 - requests to attach multiple Sources -> use the attachment definitions
   sequentially for each item's ownership
 - `analyze source` -> `commands/analyze-source.md`
+- `review the architecture` or `generate architectural insights` ->
+  `commands/review-architecture.md`
 - `record claim`, correct or remove a conversational claim ->
   `commands/capture-conversational-claim.md`
 - `reset knowledge` -> `commands/reset-knowledge.md`
