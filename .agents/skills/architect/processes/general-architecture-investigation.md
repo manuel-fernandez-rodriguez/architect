@@ -16,29 +16,30 @@ Capture:
 Persist a Task before substantial multi-step analysis when the user expects
 durable Work.
 
-## Phase 1: Knowledge orientation
+## Phase 1: Focused Knowledge orientation
 
-Use existing Knowledge to identify likely Sources, Components, boundaries,
-interfaces, and
-dependency directions.
+Start with a focused slice containing only target Concepts, target Components,
+target APIs, Events and DTOs, direct relationships and their evidence, likely
+affected Sources, and current Work references relevant to the question.
 
-Treat this as navigation, not final proof.
+Treat this as navigation, not final proof. Expand progressively only when the
+question requires impact analysis. Do not load the complete graph by default;
+unrelated persisted Knowledge remains preserved without entering active context.
 
-## Phase 2: Source verification
+## Phase 2: Focused Source verification
 
-Use the graph to choose relevant Internal and External Sources, including
-multiple Sources
-when the question requires it. For artifact Sources, inspect verified retained
-snapshots as
-needed. Verify each manifest, identity and revision or inventory before use.
-Cite the
-source-relative paths and revision, distinguish missing or partial coverage,
-and do not infer
-deployed or latest remote behavior from a snapshot. If a snapshot is missing or
-unverifiable,
-report the gap or recover its recorded revision through
-`commands/retrieve-source-snapshot.md`;
-never substitute a newer revision silently.
+Use the focused slice to choose relevant Internal and External Sources,
+including multiple Sources when the question requires it. For artifact Sources,
+inspect only the verified snapshot files needed for the current question and
+evidence chain. Verify each manifest, identity and revision or inventory before
+use. Bounded loading does not weaken revision, ownership, cleanliness, or
+authentication verification.
+
+Cite source-relative paths and revision, distinguish missing or partial
+coverage, and do not infer deployed or latest remote behavior from a snapshot.
+If a snapshot is missing or unverifiable, report the gap or recover its recorded
+revision through `commands/retrieve-source-snapshot.md`; never substitute a
+newer revision silently.
 
 For a live `project-management` Source, do not request or imply a snapshot. Use
 `commands/project-management-access.md` to recheck current authenticated access
@@ -61,11 +62,15 @@ evidence rather than a snapshot.
 
 Record Knowledge drift when Source contradicts the graph.
 
-## Phase 3: Relationship and impact analysis
+## Phase 3: Progressive impact analysis
 
-Trace typed, directed relationships from affected Concepts and technical
-artifacts to
-Components and Sources.
+Inspect direct dependencies first, then expand transitively only where they
+affect the requested answer. Trace typed, directed relationships from affected
+Concepts and technical artifacts to Components and Sources.
+
+Preserve the distinction between an uninspected neighbor and a disproven
+relationship. Record expansion decisions and unresolved boundaries. Avoid
+loading unrelated Source metadata merely to preserve it.
 
 Distinguish:
 
@@ -94,8 +99,10 @@ Produce the requested result, such as:
 - open-question set.
 
 For implementation or behavioral guidance, cite specific Source paths, symbols,
-schemas, or
-configuration evidence.
+schemas, or configuration evidence. State the initial Knowledge slice,
+expansions performed and why, Sources inspected, Sources intentionally not
+inspected, unresolved boundaries caused by bounded scope, and whether any
+full-workspace validation was required.
 
 ## Learning loop
 

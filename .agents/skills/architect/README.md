@@ -236,6 +236,34 @@ Use a disposable workspace and disposable Source fixtures. No fixture needs to
 be
 modified by Architect.
 
+### Context-bounded analysis validation
+
+Use a disposable workspace with a large graph and multiple unrelated Sources.
+Analyze one selected Source through multiple batches and compare behavior and
+persisted artifacts, not only schema validation. Verify that:
+
+1. The selected Source is analyzed through multiple bounded batches.
+2. Unrelated graph records are not loaded into an active batch working set.
+3. Unrelated Source metadata is not loaded into ordinary batches.
+4. An interruption after a committed batch resumes from `analysisCursor`.
+5. Resume does not replay the valid committed batch.
+6. Stable IDs, evidence locators, confidence, and review status survive across
+   batches.
+7. A relationship needing direct-neighbor expansion is reconciled correctly.
+8. A relationship needing transitive expansion is loaded only when required.
+9. Omitted findings are not deleted or marked absent.
+10. Final full structural validation checks graph references and metadata.
+11. Full-workspace loading is reported only when an exception justifies it.
+12. The cursor contains no raw Source contents, credentials, or complete graph
+    serialization.
+13. A revision change or stale cursor requires safe reinspection.
+14. An incomplete journal blocks ordinary analysis before any bounded batch is
+    loaded.
+15. The final artifacts retain the selected Source's evidence and cursor state.
+
+Schema validation alone is insufficient; scenarios must compare behavior and
+persisted artifacts, including bounded loading and resume behavior.
+
 - Attach internal and external Sources with supplied `contentTypes`; verify
 attachment
   creates verified snapshots without analyzing content or changing the graph.
