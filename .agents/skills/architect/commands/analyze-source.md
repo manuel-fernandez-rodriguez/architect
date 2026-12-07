@@ -11,6 +11,11 @@ No language-specific extractor or particular external tool is required. Git
 Source analysis requires
 an available capability to obtain or verify a local checkout.
 
+Apply `guidance/context-bounded-analysis.md` throughout this procedure. This
+complements, rather than replaces, snapshot verification, authentication,
+journal recovery, evidence requirements, graph preservation, and the selected
+Source's required breadth.
+
 After resolving a registered Source, route an explicit sole
 `project-management` profile to
 `analyze-project-management-source.md` instead of the artifact phases, snapshot
@@ -91,10 +96,14 @@ that the Source contains code.
 2. Read `knowledge/sources.json` and resolve the Source ID.
 3. Confirm that the Source is accessible.
 4. Read `ontology/ontology-v1.md`.
-5. Read existing metadata for this Source, if present.
-6. Read existing graph nodes and relationships linked to this Source.
-7. Resolve effective `reconciliationScope`.
-8. Verify the retained snapshot and prepare the analysis revision as described
+5. Read only the control fields and current analysis cursor from existing
+   metadata for this Source.
+6. Query only Source-linked graph nodes, Source-cited relationships, and direct
+   identity candidates relevant to the current batch.
+7. Do not load unrelated graph records or complete metadata files unless the
+   current batch or final validation requires them.
+8. Resolve effective `reconciliationScope`.
+9. Verify the retained snapshot and prepare the analysis revision as described
 below before
    inspecting Source contents.
 
@@ -275,6 +284,27 @@ selected registration's
    and unrelated
    properties.
 
+## Bounded working-set protocol
+
+Use this protocol for every analysis, including exhaustive and incremental
+analysis:
+
+1. Create or recover a batch plan.
+2. Select a Source-relative file or live-item scope.
+3. Read only the bounded Source content needed for that scope.
+4. Read only the selective Knowledge needed for identity and reconciliation.
+5. Record structured findings with evidence and confidence.
+6. Persist the compact checkpoint before releasing the batch context.
+7. Validate changed metadata, graph references, and cursor state before context
+   release.
+
+Each checkpoint must retain the Source revision or live observation boundary,
+batch ID and scope, completed and pending areas, discovered and reused stable
+IDs, evidence locators, unresolved identity and relationship questions,
+outbound-call coverage, source-local/reused/reconciled/one-sided/contradicted/
+review-needed status, and the next resumable batch. Omission from a bounded
+batch is never deletion, absence, or supersession.
+
 ## Discovery procedure
 
 Determine effective breadth before discovery:
@@ -287,14 +317,13 @@ example `lastAnalyzedUtc`
 
 Breadth expectations:
 
-- `exhaustive`: attempt full-Source architectural coverage within this
-command's boundaries,
-  including applicable DTO/event/API/dependency/concept discovery with evidence.
-- `incremental`: prioritize changes since the last analysis signal (timestamps,
-metadata deltas, or
-  explicitly provided commit/range when available) and refresh affected
-  Knowledge while preserving
-  stable IDs.
+- `exhaustive`: achieve complete Source architectural coverage through
+  bounded batches within this command's boundaries, including applicable
+  DTO/event/API/dependency/concept discovery with evidence. It does not mean one
+  unrestricted context load.
+- `incremental`: cover all relevant changes within the reliable increment
+  boundary through bounded batches, using timestamps, metadata deltas, or an
+  explicitly provided commit/range when available, while preserving stable IDs.
 
 Analyze Source consists of these logical phases:
 
@@ -403,12 +432,19 @@ add connections.
 
 When reconciling:
 
-1. Compare selected-Source discoveries with existing nodes and relationships
-already present in
-   workspace Knowledge.
-2. Reuse existing nodes only when identity is supported by sufficient evidence.
-3. Preserve stable node IDs when reusing existing nodes.
-4. Do not merge nodes from similar names alone.
+1. Start with exact identity candidates from the current batch.
+2. Load direct owner, provider, caller, consumer, publisher, DTO, and Concept
+   neighbors needed to understand the finding.
+3. Expand transitively only when required by the question or relationship.
+4. Load the full graph only under the documented full-workspace exceptions.
+5. Compare selected-Source discoveries with existing nodes and relationships
+   already present in workspace Knowledge.
+6. Reuse existing nodes only when identity is supported by sufficient evidence.
+7. Preserve stable node IDs when reusing existing nodes.
+8. Do not merge nodes from similar names alone.
+
+Unrelated persisted Knowledge is preserved structurally and does not need to be
+loaded into the active context.
 
 Identity evidence may include, as appropriate:
 
@@ -517,8 +553,15 @@ Create or update:
 - `concept-candidates.json`
 
 These files are Source-specific projections used for review and traceability.
-The logical Knowledge
-graph is serialized in `knowledge/graph.json`.
+The logical Knowledge graph is serialized in `knowledge/graph.json`.
+
+Unless a more authoritative Source-specific cursor exists, keep a compact
+`analysisCursor` in `source-summary.json`. It records bounded-batch strategy,
+revision or observation boundary, completed and pending batches or areas, next
+batch, stable IDs, locators, unresolved questions, coverage and statuses. Do
+not copy Source contents, credentials, sensitive excerpts, the full graph, or
+duplicate findings already retained by projections. Advance it only after the
+corresponding metadata and graph changes are validated.
 
 Preserve stable IDs for unchanged items. Mark unresolved or apparently removed
 items for review
@@ -630,6 +673,17 @@ match the content
     is explicitly recorded. Report unresolved revision or access blockers
     rather than marking
     analysis successful.
+12. Verify that ordinary batches did not require complete graph loading or
+    unrelated Source metadata.
+13. Verify that each compacted finding retains its Source ID, revision or
+    observation boundary, evidence locator, confidence, discovery method,
+    stable ID, and review or unresolved status.
+14. Verify that the cursor corresponds to validated metadata and graph changes.
+15. Verify that an interrupted analysis can resume from the last committed
+    batch without replaying valid completed batches.
+16. Verify that omission from a bounded batch was not treated as deletion,
+    absence, or supersession.
+17. If full-workspace loading occurred, record the reason in the response.
 
 ## Response contract
 
@@ -659,4 +713,12 @@ candidates;
 - low-confidence and unresolved findings;
 - outbound-call extraction coverage and outcomes;
 - files updated;
+- batch plan;
+- completed batch IDs;
+- deferred and pending areas;
+- bounded-working-set strategy used;
+- selective Knowledge scope used;
+- whether full-workspace loading occurred and why;
+- cursor state and next suggested batch;
+- any interrupted or unverifiable batch;
 - recommended targeted reanalysis.
